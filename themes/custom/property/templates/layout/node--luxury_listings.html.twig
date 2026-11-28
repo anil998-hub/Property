@@ -140,7 +140,13 @@
 							{% if total_images >= 1 %}
 								{% set first_image = node.field_city_image.0 %}
 								<a data-fancybox="gallery" class="image-wrap relative d-block" href="{{ file_url(first_image.entity.fileuri) }}" data-caption="{{ first_image.title ?: 'Image 1' }}">
-									<img src="{{ file_url(first_image.entity.fileuri) }}" alt="{{ first_image.alt ?: 'Gallery image 1' }}" title="{{ first_image.title ?: 'Image 1' }}" loading="lazy" width="1095" height="771" decoding="async" class="lazyload">
+									{# Performance: the first gallery image is above the fold (the likely LCP element in production), so it must not be lazy-loaded.
+									   Gallery <img> tags use scaled WebP derivatives (property_card 1080w, property_gallery 1680w; no crop, no upscale).
+									   The Fancybox href keeps the full-resolution original. Falls back to the original if a style cannot be applied. #}
+									{% set g_uri = first_image.entity.fileuri %}
+									{% set g_card = g_uri ? g_uri|image_style('property_card') : null %}
+									{% set g_full = g_uri ? g_uri|image_style('property_gallery') : null %}
+									<img src="{{ g_card ?: file_url(g_uri) }}"{% if g_card and g_full %} srcset="{{ g_card }} 1080w, {{ g_full }} 1680w" sizes="(max-width: 991px) 100vw, 832px"{% endif %} alt="{{ first_image.alt ?: 'Gallery image 1' }}" title="{{ first_image.title ?: 'Image 1' }}" loading="eager" fetchpriority="high" width="1095" height="771" decoding="async" class="lazyload">
 								</a>
 							{% endif %}
 							<div class="tag-property" onclick="openGallery()">
@@ -161,7 +167,10 @@
 								{% set second_image = node.field_city_image.1 %}
 								<div class="image img-2">
 									<a data-fancybox="gallery" class="image-wrap relative d-block" href="{{ file_url(second_image.entity.fileuri) }}" data-caption="{{ second_image.title ?: 'Image 2' }}">
-										<img src="{{ file_url(second_image.entity.fileuri) }}" alt="{{ second_image.alt ?: 'Gallery image 2' }}" title="{{ second_image.title ?: 'Image 2' }}" loading="lazy" width="804" height="375" decoding="async" class="lazyload">
+										{% set g_uri = second_image.entity.fileuri %}
+										{% set g_card = g_uri ? g_uri|image_style('property_card') : null %}
+										{% set g_full = g_uri ? g_uri|image_style('property_gallery') : null %}
+										<img src="{{ g_card ?: file_url(g_uri) }}"{% if g_card and g_full %} srcset="{{ g_card }} 1080w, {{ g_full }} 1680w" sizes="(max-width: 991px) 100vw, 832px"{% endif %} alt="{{ second_image.alt ?: 'Gallery image 2' }}" title="{{ second_image.title ?: 'Image 2' }}" loading="lazy" width="804" height="375" decoding="async" class="lazyload">
 									</a>
 								</div>
 							{% endif %}
@@ -171,7 +180,10 @@
 									{% for item in node.field_city_image|slice(2) %}
 										<div class="image img-3">
 											<a data-fancybox="gallery" class="image-wrap relative d-block" href="{{ file_url(item.entity.fileuri) }}" data-caption="{{ item.title ?: 'Image ' ~ (loop.index + 2) }}">
-												<img src="{{ file_url(item.entity.fileuri) }}" alt="{{ item.alt ?: 'Gallery image ' ~ (loop.index + 2) }}" title="{{ item.title ?: 'Image ' ~ (loop.index + 2) }}" loading="lazy" width="1095" height="771" decoding="async" class="lazyload">
+												{% set g_uri = item.entity.fileuri %}
+												{% set g_card = g_uri ? g_uri|image_style('property_card') : null %}
+												{% set g_full = g_uri ? g_uri|image_style('property_gallery') : null %}
+												<img src="{{ g_card ?: file_url(g_uri) }}"{% if g_card and g_full %} srcset="{{ g_card }} 1080w, {{ g_full }} 1680w" sizes="(max-width: 991px) 100vw, 832px"{% endif %} alt="{{ item.alt ?: 'Gallery image ' ~ (loop.index + 2) }}" title="{{ item.title ?: 'Image ' ~ (loop.index + 2) }}" loading="lazy" width="1095" height="771" decoding="async" class="lazyload">
 											</a>
 										</div>
 									{% endfor %}

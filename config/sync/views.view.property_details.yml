@@ -14,7 +14,7 @@ dependencies:
     - field.storage.node.field_rooms
     - field.storage.node.field_sqft
     - field.storage.node.field_trade
-    - image.style.webp_no_class
+    - image.style.property_card
     - node.type.luxury_listings
     - taxonomy.vocabulary.property
   content:
@@ -536,7 +536,7 @@ display:
           type: image
           settings:
             image_link: ''
-            image_style: webp_no_class
+            image_style: property_card
             image_loading:
               attribute: lazy
           group_column: ''

@@ -302,8 +302,42 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
+/**
+ * Performance: initialise a Swiper only when its container is near the viewport.
+ *
+ * The homepage sliders below are all off-screen on mobile at load time, and on
+ * desktop some of them are display:none. Previously all of them were created
+ * (with 3 s autoplay) on DOMContentLoaded, which adds main-thread work during
+ * page load. Each element gets its own copy of the same config. Hidden elements
+ * start when they become visible, for example after a resize across a breakpoint.
+ *
+ * @param {string} selector
+ *   CSS selector of the Swiper container(s).
+ * @param {function(): object} makeConfig
+ *   Returns a fresh Swiper config object.
+ */
+function propertyLazySwiper(selector, makeConfig) {
+    const elements = document.querySelectorAll(selector);
+    if (!elements.length) {
+        return;
+    }
+    if (!('IntersectionObserver' in window)) {
+        elements.forEach(el => new Swiper(el, makeConfig()));
+        return;
+    }
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                observer.unobserve(entry.target);
+                new Swiper(entry.target, makeConfig());
+            }
+        });
+    }, { rootMargin: '300px 0px' });
+    elements.forEach(el => observer.observe(el));
+}
+
 document.addEventListener('DOMContentLoaded', function() {
-    const swiper = new Swiper('.property', {
+    propertyLazySwiper('.property', () => ({
         slidesPerView: 'auto',
         spaceBetween: 30,
         centeredSlides: false,
@@ -376,13 +410,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
         }
-    });
+    }));
 });
 
 
 
 document.addEventListener('DOMContentLoaded', function() {
-    const swiper = new Swiper('.together', {
+    propertyLazySwiper('.together', () => ({
         slidesPerView: 'auto',
         spaceBetween: 30,
         centeredSlides: false,
@@ -455,13 +489,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
         }
-    });
+    }));
 
 });
 
 document.addEventListener('DOMContentLoaded', function() {
     // Only initialize on mobile and tablet (screens less than 992px)
     if (window.innerWidth < 992) {
+        // Not lazy: the theme CSS keeps this container hidden until Swiper has
+        // initialised it, so an IntersectionObserver would never fire. It is
+        // also near the top of the listing and search pages.
         const swiper = new Swiper('.mobile-search', {
             slidesPerView: 'auto',
             spaceBetween: 30,
@@ -527,7 +564,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 document.addEventListener('DOMContentLoaded', function() {
-    const swiper = new Swiper('.mobile-test', {
+    propertyLazySwiper('.mobile-test', () => ({
         slidesPerView: 'auto',
         spaceBetween: 30,
         centeredSlides: false,
@@ -600,7 +637,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
         }
-    });
+    }));
 });
 
 

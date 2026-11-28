@@ -1,0 +1,21 @@
+uuid: 71ad9745-9ee4-4d6c-9cc6-28753845fd53
+langcode: en-gb
+status: true
+dependencies: {  }
+name: property_card
+label: 'Property card (1080w, WebP)'
+effects:
+  77a611ae-380f-4ed6-9fcb-26f3afa28f2a:
+    uuid: 77a611ae-380f-4ed6-9fcb-26f3afa28f2a
+    id: image_scale
+    weight: 1
+    data:
+      width: 1080
+      height: null
+      upscale: false
+  26a64cfd-70a3-4525-9614-8a9d70546173:
+    uuid: 26a64cfd-70a3-4525-9614-8a9d70546173
+    id: image_convert
+    weight: 2
+    data:
+      extension: webp

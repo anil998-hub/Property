@@ -1,0 +1,19 @@
+
+# Performance: compress text responses (HTML, CSS, JS, JSON, XML, SVG, fonts).
+# Appended to Drupal's scaffolded .htaccess via composer.json
+# extra.drupal-scaffold.file-mapping, so `composer install` keeps it.
+# Drupal's pre-compressed *.css.gz / *.js.gz aggregates set no-gzip above, so
+# they are not compressed twice. WOFF/WOFF2 and images are already compressed.
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/javascript application/javascript application/x-javascript application/json application/ld+json application/xml application/rss+xml application/atom+xml image/svg+xml font/ttf font/otf application/vnd.ms-fontobject
+  </IfModule>
+</IfModule>
+
+# Security: do not serve Markdown files (README.md, PERFORMANCE_AUDIT_REPORT.md,
+# module/theme docs). They are documentation, not site content.
+<IfModule mod_authz_core.c>
+  <FilesMatch "\.md$">
+    Require all denied
+  </FilesMatch>
+</IfModule>

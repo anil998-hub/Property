@@ -7,6 +7,114 @@ use Drupal\node\Entity\Node;
 use Drupal\taxonomy\Entity\Term;
 
 /**
+ * Returns the terms of a vocabulary in tree order, loaded once per request.
+ *
+ * Performance: the preprocess hooks below used to call loadTree() and then
+ * load() each term individually on every render (one query per term).
+ *
+ * @return array
+ *   An array with keys 'tree' (loadTree() result) and 'terms' (loaded term
+ *   entities keyed by term ID).
+ */
+function _property_vocabulary_terms(string $vid): array {
+  $cache = &drupal_static(__FUNCTION__, []);
+  if (!isset($cache[$vid])) {
+    $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+    $tree = $term_storage->loadTree($vid);
+    $cache[$vid] = [
+      'tree' => $tree,
+      'terms' => $tree ? $term_storage->loadMultiple(array_map(fn($t) => $t->tid, $tree)) : [],
+    ];
+  }
+  return $cache[$vid];
+}
+
+/**
+ * Returns the published luxury_listings counts per "property" term.
+ *
+ * Performance: these counts used to be recalculated (one COUNT query per term)
+ * for every rendered view and every grouped row set. They are now computed
+ * once per request. The query is unchanged, so the counts stay identical.
+ *
+ * @return int[]
+ *   Counts keyed by term ID.
+ */
+function _property_term_counts(): array {
+  $counts = &drupal_static(__FUNCTION__);
+  if ($counts === NULL) {
+    $counts = [];
+    foreach (_property_vocabulary_terms('property')['tree'] as $term_data) {
+      $counts[$term_data->tid] = (int) \Drupal::entityQuery('node')
+        ->accessCheck(FALSE)
+        ->condition('type', 'luxury_listings')
+        ->condition('status', 1)
+        ->condition('field_properties.target_id', $term_data->tid)
+        ->count()
+        ->execute();
+    }
+  }
+  return $counts;
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * Performance: open connections early to the CDNs that serve render-blocking
+ * CSS (Fancybox, Swiper, Font Awesome) and the footer JS. Lighthouse estimated
+ * 0.6–0.9 s of savings on mobile. cdnjs also serves the Font Awesome web fonts,
+ * which are fetched in CORS mode, so it gets both a plain and a crossorigin hint.
+ */
+function property_page_attachments_alter(array &$attachments) {
+  $hints = [
+    ['href' => 'https://cdn.jsdelivr.net'],
+    ['href' => 'https://cdnjs.cloudflare.com'],
+    ['href' => 'https://cdnjs.cloudflare.com', 'crossorigin' => 'anonymous'],
+  ];
+  foreach ($hints as $i => $attributes) {
+    $attachments['#attached']['html_head'][] = [
+      ['#tag' => 'link', '#attributes' => ['rel' => 'preconnect'] + $attributes],
+      'property_preconnect_' . $i,
+    ];
+  }
+
+  // Performance: the homepage hero (.page-title.home01 in css/custom.css) is
+  // a CSS background image, so the browser only finds it after downloading and
+  // parsing the stylesheets. It is the homepage LCP element, so preload it on
+  // the front page. Keep the URI in sync with css/custom.css.
+  $attachments['#cache']['contexts'][] = 'url.path.is_front';
+  if (\Drupal::service('path.matcher')->isFrontPage()) {
+    $attachments['#attached']['html_head'][] = [
+      [
+        '#tag' => 'link',
+        '#attributes' => [
+          'rel' => 'preload',
+          'as' => 'image',
+          'fetchpriority' => 'high',
+          'href' => \Drupal::service('file_url_generator')->generateString('public://2026-05/page-title-1.246f2c2a.jpg'),
+        ],
+      ],
+      'property_preload_hero',
+    ];
+  }
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Performance: use a copy of google_tag's gtag.js that injects the
+ * googletagmanager.com script after page load and idle instead of
+ * immediately. See js/gtag-deferred.js for details.
+ */
+function property_library_info_alter(array &$libraries, string $extension) {
+  if ($extension === 'google_tag' && isset($libraries['gtag']['js']['js/gtag.js'])) {
+    $definition = $libraries['gtag']['js']['js/gtag.js'];
+    unset($libraries['gtag']['js']['js/gtag.js']);
+    $path = \Drupal::service('extension.list.theme')->getPath('property');
+    $libraries['gtag']['js']['/' . $path . '/js/gtag-deferred.js'] = $definition;
+  }
+}
+
+/**
  * Implements hook_preprocess_views_view().
  */
 function property_preprocess_views_view(array &$variables) {
@@ -18,11 +126,12 @@ function property_preprocess_views_view(array &$variables) {
 
   $property_counts = [];
   $property_terms = [];
-  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  $vocabulary = _property_vocabulary_terms('property');
+  $all_counts = _property_term_counts();
 
-  foreach ($term_storage->loadTree('property') as $term_data) {
+  foreach ($vocabulary['tree'] as $term_data) {
     $term_id = (int) $term_data->tid;
-    $term = $term_storage->load($term_id);
+    $term = $vocabulary['terms'][$term_id] ?? NULL;
     $icon_class = '';
 
     if ($term && $term->hasField('field_icon_class') && !$term->get('field_icon_class')->isEmpty()) {
@@ -36,13 +145,7 @@ function property_preprocess_views_view(array &$variables) {
       'icon_class' => $icon_class,
     ];
 
-    $property_counts[$term_id] = (int) \Drupal::entityQuery('node')
-      ->accessCheck(FALSE)
-      ->condition('type', 'luxury_listings')
-      ->condition('status', 1)
-      ->condition('field_properties.target_id', $term_id)
-      ->count()
-      ->execute();
+    $property_counts[$term_id] = $all_counts[$term_id] ?? 0;
   }
 
   $variables['property_terms'] = $property_terms;
@@ -57,14 +160,13 @@ function property_preprocess_views_view_unformatted(&$variables) {
     // Optional: Filter for specific view (adjust view name as needed)
     if ($view->id() == 'property') {
     
-        // Load taxonomy terms from 'property' vocabulary
-        $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
-        $terms = $term_storage->loadTree('property');
-        
+        // Load taxonomy terms from 'property' vocabulary (once per request).
+        $vocabulary = _property_vocabulary_terms('property');
+
         $property_terms = [];
-        foreach ($terms as $term_data) {
-            $term = $term_storage->load($term_data->tid);
-            
+        foreach ($vocabulary['tree'] as $term_data) {
+            $term = $vocabulary['terms'][$term_data->tid];
+
             // Get image field value - CORRECTED
             $image_url = '';
             if ($term->hasField('field_icon') && !$term->get('field_icon')->isEmpty()) {
@@ -111,36 +213,18 @@ function property_preprocess_views_view_unformatted(&$variables) {
 
 
 
-$property_counts = [];
-
-$terms = \Drupal::entityTypeManager()
-  ->getStorage('taxonomy_term')
-  ->loadTree('property');
-
-foreach ($terms as $term) {
-
-  $count = \Drupal::entityQuery('node')
-    ->accessCheck(FALSE)
-    ->condition('type', 'luxury_listings')
-    ->condition('status', 1)
-    ->condition('field_properties.target_id', $term->tid)
-    ->count()
-    ->execute();
-
-  $property_counts[$term->tid] = $count;
-}
-
-$variables['property_counts'] = $property_counts;
+// Still set for every view, as before (templates may rely on it), but the
+// counts are now computed once per request instead of on every render.
+$variables['property_counts'] = _property_term_counts();
 
        if ($view->id() == 'trading') {
-    
-        // Load taxonomy terms from 'property' vocabulary
-        $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
-        $terms = $term_storage->loadTree('trading');
-        
+
+        // Load taxonomy terms from 'trading' vocabulary (once per request).
+        $vocabulary = _property_vocabulary_terms('trading');
+
         $trading_terms = [];
-        foreach ($terms as $term_data) {
-            $term = $term_storage->load($term_data->tid);
+        foreach ($vocabulary['tree'] as $term_data) {
+            $term = $vocabulary['terms'][$term_data->tid];
             $trading_terms[] = [
                 'id' => $term->id(),           // Term ID
                 'name' => $term->getName(),     // Term Name/Value
