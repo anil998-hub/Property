@@ -1,0 +1,68 @@
+<?php
+
+// phpcs:ignoreFile
+
+/**
+ * @file
+ * Template for sites/default/settings.local.php (local development).
+ *
+ *   cp sites/default/settings.local.php.example sites/default/settings.local.php
+ *   cp sites/default/services.local.yml.example sites/default/services.local.yml
+ *
+ * The real settings.local.php is gitignored and is included LAST by
+ * settings.php, so it overrides everything. Never commit it.
+ *
+ * On a production server, a settings.local.php may also be used for
+ * server-only secrets instead of environment variables; in that case keep
+ * only the database / hash salt lines and none of the debugging lines below.
+ */
+
+// Database (your local MySQL / MariaDB).
+$databases['default']['default'] = [
+  'database' => 'real_state_mm',
+  'username' => 'root',
+  'password' => '',
+  'prefix' => '',
+  'host' => '127.0.0.1',
+  'port' => '3306',
+  'isolation_level' => 'READ COMMITTED',
+  'driver' => 'mysql',
+  'namespace' => 'Drupal\\mysql\\Driver\\Database\\mysql',
+  'autoload' => 'core/modules/mysql/src/Driver/Database/mysql/',
+];
+
+// Hash salt. For a copy of production data, use production's value so that
+// image style URLs and tokens stay valid; otherwise generate one with:
+//   php -r 'echo bin2hex(random_bytes(37)), PHP_EOL;'
+$settings['hash_salt'] = 'CHANGE-ME';
+
+$settings['trusted_host_patterns'] = [
+  '^localhost$',
+  '^127\.0\.0\.1$',
+];
+
+// ---------------------------------------------------------------------------
+// Development overrides. Do NOT use any of these in production.
+// ---------------------------------------------------------------------------
+
+// Show all PHP errors.
+$config['system.logging']['error_level'] = 'verbose';
+
+// Serve individual CSS/JS files for debugging. Production keeps aggregation
+// on (config/sync + settings.production.php); never change config/sync for it.
+$config['system.performance']['css']['preprocess'] = FALSE;
+$config['system.performance']['js']['preprocess'] = FALSE;
+
+// Null cache backends for render, page and dynamic page caches, so template
+// and markup changes show up without `drush cr`. Requires the
+// cache.backend.null service from development.services.yml.
+$settings['container_yamls'][] = DRUPAL_ROOT . '/sites/development.services.yml';
+$settings['cache']['bins']['render'] = 'cache.backend.null';
+$settings['cache']['bins']['page'] = 'cache.backend.null';
+$settings['cache']['bins']['dynamic_page_cache'] = 'cache.backend.null';
+
+// Allow /core/rebuild.php and skip permissions hardening of sites/default.
+$settings['rebuild_access'] = TRUE;
+$settings['skip_permissions_hardening'] = TRUE;
+
+// Twig debug is configured in services.local.yml (see its .example).

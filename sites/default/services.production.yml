@@ -1,0 +1,25 @@
+# Production container parameters. Committed.
+# Loaded by settings.php only when DRUPAL_ENV=production.
+# Local development uses services.local.yml instead (gitignored; copy
+# services.local.yml.example).
+parameters:
+  twig.config:
+    # Never output template debug comments in production.
+    debug: false
+    # Do not stat templates on every request; templates change only on deploy
+    # (drush cr clears the compiled Twig cache).
+    auto_reload: false
+    # Keep compiled templates.
+    cache: true
+    # Same as core's default (parameters replace whole arrays, so repeat it).
+    allowed_file_extensions: [css, html, js, svg, twig]
+  renderer.config:
+    # Required cache contexts are the core defaults.
+    required_cache_contexts: ['languages:language_interface', 'theme', 'user.permissions']
+    auto_placeholder_conditions:
+      max-age: 0
+      contexts: ['session', 'user']
+      tags: []
+    debug: false
+  # Do not expose X-Drupal-Cache-Tags / -Contexts / -Max-Age headers.
+  http.response.debug_cacheability_headers: false

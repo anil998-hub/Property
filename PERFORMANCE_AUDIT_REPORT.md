@@ -282,6 +282,8 @@ Notes on local-only errors that are not caused by these changes:
 
 ## 9. Production hosting recommendations
 
+> These recommendations are now implemented as files and a full deployment guide in **`docs/PRODUCTION-HOSTING.md`** (2026-11-28): settings layering, server config examples, the deploy script and a verification checklist. `composer.lock` is now committed. The list below is kept for reference.
+
 1. **PHP 8.3** (the dump was produced on 8.3.29, and drush 13 requires it), with OPcache enabled, `opcache.validate_timestamps=0` (reset it on deploy), `opcache.memory_consumption=256`, and `realpath_cache_size=4096K`.
 2. **MySQL/MariaDB:** `innodb_buffer_pool_size` of at least 256M (the DB is 63 MB), `table_open_cache` of at least 400, and the slow query log on with `long_query_time=1`. Local XAMPP has 16M and 64, which were left unchanged by decision.
 3. **HTTP/2 or HTTP/3 with TLS.** Enable Brotli if available. Gzip now ships in `.htaccess`, so keep the scaffold append in `composer.json`.

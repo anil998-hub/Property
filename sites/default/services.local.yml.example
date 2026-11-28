@@ -1,0 +1,23 @@
+# Template for sites/default/services.local.yml (local development only).
+#   cp sites/default/services.local.yml.example sites/default/services.local.yml
+# The real services.local.yml is gitignored. settings.php loads it only when
+# DRUPAL_ENV is not "production"; production uses services.production.yml.
+parameters:
+  twig.config:
+    # Template suggestions and file names as HTML comments.
+    debug: true
+    # Recompile templates when they change.
+    auto_reload: true
+    # Keep true; set false only to debug the Twig cache itself.
+    cache: true
+    allowed_file_extensions: [css, html, js, svg, twig]
+  renderer.config:
+    required_cache_contexts: ['languages:language_interface', 'theme', 'user.permissions']
+    auto_placeholder_conditions:
+      max-age: 0
+      contexts: ['session', 'user']
+      tags: []
+    # Render-cache debug comments in the HTML.
+    debug: true
+  # X-Drupal-Cache-Tags / -Contexts / -Max-Age response headers.
+  http.response.debug_cacheability_headers: true

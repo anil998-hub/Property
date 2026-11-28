@@ -204,3 +204,12 @@ AddEncoding gzip svgz
     Require all denied
   </FilesMatch>
 </IfModule>
+
+# Security: repository-only folders in the project root (which is also the
+# docroot): deployment docs, server config examples, scripts and scaffold
+# assets. The pattern is relative to this directory, so user uploads under
+# sites/*/files are not affected.
+<IfModule mod_rewrite.c>
+  RewriteEngine on
+  RewriteRule ^(docs|scripts|assets)(/|$) - [F,L]
+</IfModule>
