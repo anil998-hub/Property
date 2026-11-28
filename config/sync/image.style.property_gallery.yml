@@ -1,0 +1,21 @@
+uuid: a050bd63-5eb6-4dbb-8ef7-a1a148e1a11a
+langcode: en-gb
+status: true
+dependencies: {  }
+name: property_gallery
+label: 'Property gallery (1680w, WebP)'
+effects:
+  fbe5e6b3-7de4-457c-ac19-e4a7f6997883:
+    uuid: fbe5e6b3-7de4-457c-ac19-e4a7f6997883
+    id: image_scale
+    weight: 1
+    data:
+      width: 1680
+      height: null
+      upscale: false
+  ee6476e3-704f-419b-87d8-1c9dc3dc5831:
+    uuid: ee6476e3-704f-419b-87d8-1c9dc3dc5831
+    id: image_convert
+    weight: 2
+    data:
+      extension: webp

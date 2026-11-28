@@ -82,7 +82,10 @@ display: none;
     display: none;
 }
 .page-title.home01 {
-    background-image: url(/sites/default/files/2026-05/page-title-1.246f2c2a.jpg)!important;
+    /* Relative to this stylesheet so it works under any base path (was root-absolute
+       /sites/..., which broke in subdirectory installs such as localhost/Property/).
+       Keep in sync with the preload in property_page_attachments_alter(). */
+    background-image: url(../../../../sites/default/files/2026-05/page-title-1.246f2c2a.jpg)!important;
     background-attachment: fixed!important;
     padding: 154px 0 258px !important;
     background-size: cover !important;

@@ -6,7 +6,7 @@ dependencies:
     - field.storage.node.body
     - field.storage.node.field_deatils
     - field.storage.node.field_image
-    - image.style.webp_no_class
+    - image.style.property_card
     - node.type.trading
     - taxonomy.vocabulary.trading
   content:
@@ -279,7 +279,7 @@ display:
           type: image
           settings:
             image_link: ''
-            image_style: webp_no_class
+            image_style: property_card
             image_loading:
               attribute: lazy
           group_column: ''

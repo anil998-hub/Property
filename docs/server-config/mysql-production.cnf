@@ -1,0 +1,30 @@
+# Production MySQL / MariaDB settings for the Property Drupal site.
+# Install as e.g. /etc/mysql/conf.d/90-drupal-production.cnf (MySQL) or
+# /etc/mysql/mariadb.conf.d/90-drupal-production.cnf (MariaDB), then restart.
+#
+# The local XAMPP values (innodb_buffer_pool_size=16M, table_open_cache=64)
+# are INTENTIONALLY left unchanged; this file is for production servers only.
+
+[mysqld]
+# The whole database (~63 MB) plus indexes and room to grow fits in memory.
+# On a dedicated DB server use 50–70 % of RAM instead.
+innodb_buffer_pool_size = 256M
+
+# Drupal has ~180 tables; each connection may open many of them.
+table_open_cache = 400
+table_definition_cache = 400
+
+# Find slow queries (Views, entity queries) without guessing.
+slow_query_log = 1
+long_query_time = 1
+slow_query_log_file = /var/log/mysql/slow.log
+
+# Drupal requirements / recommendations.
+max_allowed_packet = 64M
+transaction_isolation = READ-COMMITTED
+character-set-server = utf8mb4
+collation-server = utf8mb4_general_ci
+
+# Larger temporary tables before spilling to disk (Views sorts, GROUP BY).
+tmp_table_size = 64M
+max_heap_table_size = 64M

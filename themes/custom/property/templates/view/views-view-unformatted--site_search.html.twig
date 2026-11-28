@@ -100,7 +100,9 @@
 
 										{# Or create your own link #}
 										<a href="{{ title_url }}">
-											<img src="{{ file_url(image_uri) }}" alt="{{ image_alt }}" class="article-image"></a>
+											{# Performance: scaled WebP (1080w, no crop/upscale) instead of the full-size original; falls back to the original. #}
+											{% set image_card = image_uri ? image_uri|image_style('property_card') : null %}
+											<img src="{{ image_card ?: file_url(image_uri) }}" alt="{{ image_alt }}" class="article-image"></a>
 										<ul class="box-tag flex gap-8 ">
 											<li class="flat-tag text-4 bg-main fw-6 text_white">Featured</li>
 											<li class="flat-tag text-4 bg-3 fw-6 text_white">For Sale</li>
