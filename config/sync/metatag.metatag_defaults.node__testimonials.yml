@@ -1,0 +1,8 @@
+uuid: 4a0ff33b-bb4b-49c9-b4d1-cec011a88fdb
+langcode: en-gb
+status: true
+dependencies: {  }
+id: node__testimonials
+label: 'Content: Testimonials'
+tags:
+  robots: 'noindex, follow'
