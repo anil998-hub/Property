@@ -26,3 +26,26 @@
   RewriteEngine on
   RewriteRule ^(docs|scripts|assets)(/|$) - [F,L]
 </IfModule>
+
+# Security: rewrite-based copies of the file protections above.
+# OpenLiteSpeed (production) ignores <FilesMatch> + "Require all denied" in
+# .htaccess but does honour RewriteRule, so without these rules config/sync/*.yml,
+# *.sql dumps, composer.* and *.md were downloadable there. On Apache they
+# simply duplicate the FilesMatch rules.
+<IfModule mod_rewrite.c>
+  RewriteEngine on
+  # Drupal's protected file types (mirror of the first <FilesMatch> in this file).
+  # Anchored to the last path segment, like FilesMatch (which tests file names).
+  RewriteRule "(^|/)[^/]*\.(engine|inc|install|make|module|profile|po|sh|[^/]*sql|theme|twig|tpl(\.php)?|xtmpl|yml)(~|\.sw[op]|\.bak|\.orig|\.save)?$" - [F,L,NC]
+  RewriteRule "(^|/)(Entries[^/]*|Repository|Root|Tag|Template|composer\.(json|lock)|web\.config|yarn\.lock|package\.json)$" - [F,L]
+  RewriteRule "(^|/)#[^/]*#$" - [F,L]
+  RewriteRule "\.php(~|\.sw[op]|\.bak|\.orig|\.save)$" - [F,L]
+  # Markdown documentation anywhere.
+  RewriteRule "\.md$" - [F,L,NC]
+  # Backups and database dumps in the project root and db/ (uploads under
+  # sites/*/files are not affected).
+  RewriteRule "^[^/]+\.(zip|tar|tgz|gz|bz2|7z|rar|bak|sql)$" - [F,L,NC]
+  RewriteRule "^db(/|$)" - [F,L]
+  # Version disclosure (core/CHANGELOG.txt, core/INSTALL.txt, ...).
+  RewriteRule "^core/[^/]+\.txt$" - [F,L]
+</IfModule>
