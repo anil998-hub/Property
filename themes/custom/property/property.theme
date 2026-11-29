@@ -96,6 +96,55 @@ function property_page_attachments_alter(array &$attachments) {
       'property_preload_hero',
     ];
   }
+
+  property_security_headers($attachments);
+}
+
+/**
+ * Adds Content-Security-Policy and Permissions-Policy to front-end pages.
+ *
+ * Only pages rendered with this theme get these headers; admin pages (Claro)
+ * do not, so CKEditor, Webform UI etc. are unaffected. HSTS and
+ * Referrer-Policy are sent site-wide by the Security Kit module
+ * (config/sync/seckit.settings.yml).
+ *
+ * The CSP allowlist was built from every request the live pages make
+ * (2026-11-29): the theme CDNs, Google Fonts, Google Tag / Analytics, plus
+ * reCAPTCHA and YouTube/Google embeds for future content. 'unsafe-inline' is
+ * required because templates use onclick="" handlers, inline <script> and
+ * many style="" attributes. If you add a new third-party service, add its
+ * origin here or the browser will block it.
+ */
+function property_security_headers(array &$attachments) {
+  $google_analytics = 'https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com https://stats.g.doubleclick.net';
+  $csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://www.google.com https://www.gstatic.com",
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com",
+    "font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob:",
+    "connect-src 'self' https://www.googletagmanager.com https://www.google.com $google_analytics",
+    "frame-src 'self' https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com",
+    "frame-ancestors 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ];
+  // Only on HTTPS: on plain-HTTP local development it would rewrite every
+  // asset request to https://localhost and break the page.
+  $attachments['#cache']['contexts'][] = 'url.site';
+  if (\Drupal::request()->isSecure()) {
+    $csp[] = 'upgrade-insecure-requests';
+  }
+  $attachments['#attached']['http_header'][] = ['Content-Security-Policy', implode('; ', $csp), TRUE];
+
+  // Features the site never uses; fullscreen stays allowed (Fancybox, video).
+  $attachments['#attached']['http_header'][] = [
+    'Permissions-Policy',
+    'accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()',
+    TRUE,
+  ];
 }
 
 /**

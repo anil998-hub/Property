@@ -116,6 +116,41 @@ max_allowed_packet      = 64M
 
 **Why:** HTTP/2 multiplexes the page's ~25–55 requests over one connection. Brotli is 15–20 % smaller than gzip for HTML, CSS and JS, and gzip remains the fallback. Drupal's pre-compressed CSS/JS aggregates (`*.css.gz`, `*.js.gz`) are served as-is and never compressed twice.
 
+### 3a. The live server runs OpenLiteSpeed (CyberPanel)
+
+Production is **OpenLiteSpeed with lsphp 8.3**, not Apache or nginx. Things to know:
+
+- **OpenLiteSpeed ignores `<FilesMatch>` with `Require all denied` in `.htaccess`, but it honours `RewriteRule`.** Every file protection must therefore *also* exist as a `RewriteRule [F]`. These live in `assets/scaffold/htaccess-append.txt` (sensitive file types, `*.md`, backups and dumps in the root, `db/`, `docs/`, `scripts/`, `assets/`, `core/*.txt`). After changing protections, check them **on the server** (§11 Security), because a passing check on Apache proves nothing about OpenLiteSpeed.
+- **Environment variables:** OpenLiteSpeed doesn't pass Apache `SetEnv`. The server therefore uses a **server-only `sites/default/settings.local.php`**, which loads `settings.production.php` and `services.production.yml` itself and holds the DB credentials, hash salt and trusted hosts. It works the same for the web server and for drush. This replaces `DRUPAL_ENV` on this host.
+- **Restart / OPcache reset:** `/usr/local/lsws/bin/lswsctrl restart` (graceful) instead of reloading PHP-FPM.
+
+---
+
+## 3b. Security headers
+
+| Header | Value | Sent by | Scope |
+|---|---|---|---|
+| `Strict-Transport-Security` | `max-age=31536000` (no `includeSubDomains`, no `preload`) | Security Kit module (`config/sync/seckit.settings.yml`) | every page |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Security Kit | every page |
+| `X-Frame-Options` | `SAMEORIGIN` | Security Kit | every page |
+| `X-Content-Type-Options` | `nosniff` | Drupal core | every response |
+| `Content-Security-Policy` | allowlist, see below | `property.theme` → `property_security_headers()` | **public pages only** (admin pages, which use Claro, get none) |
+| `Permissions-Policy` | camera, microphone, geolocation, payment, sensors and USB off; fullscreen allowed | `property.theme` | public pages only |
+
+**The CSP** allows the site itself plus exactly the third parties the pages use:
+- `cdn.jsdelivr.net` (Fancybox, Swiper, Bootstrap)
+- `cdnjs.cloudflare.com` (Font Awesome)
+- Google Fonts
+- Google Tag and Analytics
+- reCAPTCHA (`www.google.com`, `www.gstatic.com`)
+- YouTube and Google embeds
+
+`'unsafe-inline'` stays for scripts and styles because the templates use `onclick=""` handlers, inline `<script>` and `style=""` attributes. `upgrade-insecure-requests` is added on HTTPS only.
+
+**Adding a new third-party service** (a chat widget, a map, a new tracking tag): add its origin to the right directive in `property_security_headers()` in `themes/custom/property/property.theme`. Otherwise the browser blocks it and the console shows `Refused to load … Content Security Policy`. Test in the browser console before deploying.
+
+**HSTS** tells browsers to use HTTPS only for this hostname for a year. Keep the site on HTTPS. Add `includeSubDomains`/`preload` only once every subdomain of the main domain is HTTPS-only, because preload is hard to undo.
+
 ---
 
 ## 4. CDN / reverse proxy (Cloudflare, Fastly, Varnish)
@@ -303,8 +338,12 @@ redis-cli --scan --pattern 'property_*' | head                   # keys exist un
 
 **Security**
 ```bash
-for p in sites/default/settings.php sites/default/settings.production.php config/sync/system.site.yml README.md docs/PRODUCTION-HOSTING.md scripts/deploy.sh; do
-  curl -s -o /dev/null -w "%{http_code} /$p\n" "https://SITE/$p"; done        # all 403
+for p in sites/default/settings.local.php config/sync/system.site.yml composer.lock composer.json README.md \
+         core/CHANGELOG.txt "db/property%20(2).sql" sitesbackup.zip docs/PRODUCTION-HOSTING.md scripts/deploy.sh; do
+  curl -s -o /dev/null -w "%{http_code} /$p\n" "https://SITE/$p"; done        # all 403 (or 404)
+
+# Security headers (or scan https://securityheaders.com/?q=SITE):
+curl -sI https://SITE/ | grep -iE "^(strict-transport-security|content-security-policy|referrer-policy|permissions-policy|x-frame-options|x-content-type-options)"
 ```
 
 ---
