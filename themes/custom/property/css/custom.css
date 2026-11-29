@@ -1559,3 +1559,19 @@ h2#related-properties-title {
 .property-group[hidden] {
   display: none !important;
 }
+
+/* SEO: the property name on detail pages is now an <h1> (was a <div>).
+   Neutralise browser/Bootstrap h1 defaults so it looks exactly as before;
+   size, weight and colour still come from .text-5 / .fw-6 / .text-color-heading. */
+h1.property-title {
+  margin: 0;
+  font-family: inherit;
+  font-size: 36px;
+  line-height: 44px;
+}
+@media (max-width: 767px) {
+  h1.property-title {
+    font-size: 26px;
+    line-height: 34px;
+  }
+}

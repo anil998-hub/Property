@@ -71,3 +71,11 @@ Disallow: /index.php/user/login
 Disallow: /index.php/user/logout
 Disallow: /index.php/media/oembed
 Disallow: /index.php/*/media/oembed
+
+
+# ----------------------------------------------------------------------------
+# Heaven Gold Real Estate additions. Appended to Drupal's scaffolded robots.txt
+# via composer.json extra.drupal-scaffold.file-mapping, so `composer install`
+# keeps them. Edit assets/scaffold/robots-append.txt, not robots.txt.
+# ----------------------------------------------------------------------------
+Sitemap: https://realestate.heavengoldinfotech.com/sitemap.xml

@@ -141,8 +141,8 @@ display:
             value: all
             title_enable: false
             title: All
-          title_enable: false
-          title: ''
+          title_enable: true
+          title: '{{ raw_arguments.tid_1|capitalize }} for Sale in Bhiwadi, Tapukara and Dharuhera'
           default_argument_type: fixed
           default_argument_options:
             argument: ''
@@ -227,7 +227,9 @@ display:
     display_options:
       display_extenders:
         metatag_display_extender:
-          metatags: {  }
+          metatags:
+            title: '[view:title] | [site:name]'
+            description: '[view:title]: verified listings from Heaven Gold Real Estate with prices, locations and amenities. Book a free site visit. Call +91 99836 05466.'
           tokenize: false
       path: property/%
     cache_metadata:

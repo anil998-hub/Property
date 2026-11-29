@@ -70,6 +70,9 @@
             "file-mapping": {
                 "[web-root]/.htaccess": {
                     "append": "assets/scaffold/htaccess-append.txt"
+                },
+                "[web-root]/robots.txt": {
+                    "append": "assets/scaffold/robots-append.txt"
                 }
             }
         },

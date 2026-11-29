@@ -350,9 +350,10 @@ document.addEventListener('DOMContentLoaded', function() {
 			<div class="col-xl-8 col-lg-7">
 				<div class="wg-property box-overview">
 					<div class="heading flex justify-between">
-						<div class="title text-5 fw-6 text-color-heading">
+						{# SEO: the property name is the page's <h1> (was a <div>); css/custom.css keeps the look identical. #}
+						<h1 class="title text-5 fw-6 text-color-heading property-title">
 							{{ node.title.value|striptags|trim }}
-						</div>
+						</h1>
 						<div class="price text-5 fw-6 text-color-heading">{{node.field_money.value|render|striptags|trim}}
 						</div>
 					</div>
