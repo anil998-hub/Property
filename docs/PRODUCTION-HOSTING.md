@@ -348,9 +348,18 @@ curl -sI https://SITE/ | grep -iE "^(strict-transport-security|content-security-
 
 ---
 
-## 12. Pending security updates (separate task, do not run as part of this one)
+## 12. Security updates
 
-The locked versions match what the database recorded and include known security advisories. This affects Drupal core 10.6.15 (**10.6.23** is current) and several contrib modules (webform, captcha and others; `composer audit` lists 37 advisories in 4 packages). Apply them as a **separate, tested task**:
+**Done on 2026-11-29.** All 37 advisories in 4 packages were fixed:
+- drupal/core 10.6.15 → **10.6.23**
+- drupal/webform 6.3.0 → **6.3.1** (including a Critical remote code execution)
+- drupal/captcha 2.0.10 → **2.0.12**
+- twig/twig 3.28.0 → **3.31.1** (core 10.6.17+ fixed the Twig 3.30+ incompatibility that had forced the 3.28 pin)
+- Symfony 6.4.52 patch releases pinned by core
+
+Two database updates ran (captcha session IDs, system install state), and no configuration changed. `composer audit` now reports no advisories.
+
+Repeat this process whenever new advisories appear (check monthly, or subscribe to https://www.drupal.org/security). Use a **separate, tested task**:
 
 1. **List what's pending:**
    ```bash
