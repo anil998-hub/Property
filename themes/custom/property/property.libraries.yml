@@ -52,3 +52,12 @@ global-styling:
     - core/drupalSettings  # ADD THIS for AJAX
     - views/views.ajax  # ADD THIS for Views AJAX
     - core/drupal.once
+
+# Contact Us page (/contact-us) only; attached by webform--contact-us.html.twig.
+contact-page:
+  version: 1.x
+  css:
+    theme:
+      css/contact.css: {}
+  dependencies:
+    - property/global-styling

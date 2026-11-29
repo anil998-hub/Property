@@ -19,21 +19,21 @@ elements: |-
     '#placeholder': 'Your Name'
     '#autocomplete': 'off'
     '#required': true
-    '#required_error': 'plz enter name.'
+    '#required_error': 'Please enter your name.'
   email:
     '#type': email
     '#title': 'Email:'
     '#placeholder': 'Enter Email'
     '#required': true
-    '#required_error': 'Enter Email'
+    '#required_error': 'Please enter your email address.'
   phone_number:
     '#type': tel
     '#title': 'Phone Number'
     '#placeholder': 'Your phone number'
     '#required': true
-    '#required_error': 'plz enter phone number'
+    '#required_error': 'Please enter your phone number.'
     '#pattern': '(\+91|0)?[0-9]{10}'
-    '#pattern_error': 'Please enter a valid phone number like (555) 123-4567"'
+    '#pattern_error': 'Please enter a valid 10-digit mobile number, e.g. 9876543210 or +919876543210.'
   what_are_you_interested_in:
     '#type': select
     '#title': 'What are you interested in?'
@@ -42,17 +42,16 @@ elements: |-
       Rent: Rent
       Sale: Sale
     '#required': true
-    '#required_error': 'plz select.'
+    '#required_error': 'Please choose what you are interested in.'
   your_message:
     '#type': textarea
     '#title': 'Your Message:'
     '#placeholder': Message
     '#required': true
-    '#required_error': 'Your Message'
-    '#counter_type': character
-    '#counter_minimum': 20
-    '#counter_maximum': 50
-    '#counter_maximum_message': '20-50 words'
+    '#required_error': 'Please enter your message.'
+    '#counter_type': word
+    '#counter_maximum': 200
+    '#counter_maximum_message': 'Up to 200 words'
 css: ''
 javascript: ''
 settings:

@@ -1,56 +1,100 @@
-<div class="wrap-map"></div>
-<div class="box">
-	<div class="tf-container">
-		<div class="row">
-			<div
-				class="col-12">
+{#
+/**
+ * @file
+ * Contact Us webform page (/contact-us).
+ *
+ * Layout: intro, then a contact-info panel next to the form card (form first
+ * on mobile). Styles: css/contact.css (library property/contact-page, loaded
+ * only here). The contact details below are the same ones used in the site
+ * header and footer; update them in all places if they change.
+ *
+ * Keep the hidden form_build_id / form_token / form_id elements and the
+ * element names: the form does not submit without them.
+ */
+#}
+{{ attach_library('property/contact-page') }}
 
-				{# Get form attributes #}
-				{% set form_action = element['#action'] %}
-				{% set form_method = element['#method']|default('post') %}
-				{% set form_html_id = element['#id'] %}
+<section class="hg-contact">
+  <div class="tf-container">
 
-				<form{{attributes}}>
-					<div class="heading-section">
-						<h2 class="title">We Would Love to Hear From You</h2>
-						<p class="text-1">We'll get to know you to understand your selling goals, explain the selling process so you know what to expect.</p>
-					</div>
+    <header class="hg-contact__intro">
+      <span class="hg-contact__eyebrow">Contact us</span>
+      <h1 class="hg-contact__title">We Would Love to Hear From You</h1>
+      <p class="hg-contact__lead">We'll get to know you to understand your selling goals, explain the selling process so you know what to expect.</p>
+    </header>
 
-					{# CRITICAL: These hidden fields are REQUIRED for form submission #}
-					{{ element.form_build_id }}
-					{{ element.form_token }}
-					{# <-- YOU WERE MISSING THIS! #}
-					{{ element.form_id }}
+    <div class="hg-contact__grid">
 
-					<div class="cols">
-						<fieldset>
-							{{ element.elements.name }}
-						</fieldset>
-						<fieldset>
-							{{ element.elements.email }}
-						</fieldset>
-					</div>
+      <aside class="hg-contact__info" aria-label="{{ 'Contact details'|t }}">
+        <h2 class="hg-contact__info-title">Talk to our team</h2>
+        <p class="hg-contact__info-text">Prefer a quick chat? Call or message us directly, or send the form and we will get back to you.</p>
 
-					<div class="cols">
-						<fieldset>
-							{{ element.elements.phone_number }}
-						</fieldset>
-						{# <div class="select"> #}
-						<fieldset>
-							{{ element.elements.what_are_you_interested_in }}
-						</fieldset>
-						{# </div> #}
-					</div>
+        <ul class="hg-contact__list">
+          <li>
+            <a class="hg-contact__item" href="tel:+919983605466">
+              <span class="hg-contact__icon" aria-hidden="true"><i class="fa-solid fa-phone"></i></span>
+              <span>
+                <span class="hg-contact__label">Call us</span>
+                <span class="hg-contact__value">+91 99836 05466</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="hg-contact__item" href="https://wa.me/919983605466/?text=Hi%2C%20I%27m%20interested" target="_blank" rel="noopener">
+              <span class="hg-contact__icon hg-contact__icon--whatsapp" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
+              <span>
+                <span class="hg-contact__label">WhatsApp</span>
+                <span class="hg-contact__value">Chat with us</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="hg-contact__item" href="mailto:realestate.heavengold@gmail.com">
+              <span class="hg-contact__icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></span>
+              <span>
+                <span class="hg-contact__label">Email</span>
+                <span class="hg-contact__value hg-contact__value--break">realestate.heavengold@<wbr>gmail.com</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <div class="hg-contact__item hg-contact__item--static">
+              <span class="hg-contact__icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
+              <span>
+                <span class="hg-contact__label">Areas we serve</span>
+                <span class="hg-contact__value">Bhiwadi · Tapukara · Dharuhera</span>
+              </span>
+            </div>
+          </li>
+        </ul>
+      </aside>
 
-					<fieldset>
-						{{ element.elements.your_message }}
-					</fieldset>
+      <div class="hg-contact__card">
+        <form{{ attributes.addClass('hg-contact__form') }}>
+          <h2 class="hg-contact__form-title">Send us a message</h2>
+          <p class="hg-contact__form-note">Fields marked <span class="hg-contact__req" aria-hidden="true">*</span> are required.</p>
 
-					{# Submit button #}
-					{{ element.actions }}
+          {# Required hidden fields: the form cannot be submitted without them. #}
+          {{ element.form_build_id }}
+          {{ element.form_token }}
+          {{ element.form_id }}
 
-				</form>
-			</div>
-		</div>
-	</div>
-</div>
+          <div class="hg-contact__row">
+            <div class="hg-contact__field">{{ element.elements.name }}</div>
+            <div class="hg-contact__field">{{ element.elements.email }}</div>
+          </div>
+
+          <div class="hg-contact__row">
+            <div class="hg-contact__field">{{ element.elements.phone_number }}</div>
+            <div class="hg-contact__field">{{ element.elements.what_are_you_interested_in }}</div>
+          </div>
+
+          <div class="hg-contact__field">{{ element.elements.your_message }}</div>
+
+          <div class="hg-contact__actions">{{ element.actions }}</div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
