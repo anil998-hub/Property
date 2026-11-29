@@ -44,6 +44,16 @@ $databases['default']['default'] = [
 // one-time login links and image style URLs.
 
 // ---------------------------------------------------------------------------
+// Canonical site URL.
+// ---------------------------------------------------------------------------
+
+// Absolute base URL for the XML sitemap. Without it, a sitemap generated
+// from the command line (drush, deploy scripts) has no host to use and
+// writes "http://default/..." into every <loc>. Override with
+// DRUPAL_BASE_URL if the domain changes.
+$config['simple_sitemap.settings']['base_url'] = $env('DRUPAL_BASE_URL', 'https://realestate.heavengoldinfotech.com');
+
+// ---------------------------------------------------------------------------
 // Caching and performance.
 // ---------------------------------------------------------------------------
 
