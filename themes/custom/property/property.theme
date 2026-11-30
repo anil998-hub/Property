@@ -511,6 +511,24 @@ function property_preprocess_field(&$variables, $hook) {
  */
 function property_form_alter(&$form, FormStateInterface $form_state, $form_id){
 
+  // Privacy notice on every public form that collects personal data
+  // (webforms and the newsletter signup), linking to the privacy policy.
+  // Placed just above the submit buttons. The Contact Us page template prints
+  // it explicitly ({{ element.privacy_notice }}).
+  if (str_starts_with($form_id, 'webform_submission_') || str_starts_with($form_id, 'simplenews_subscriptions_')) {
+    $privacy_url = \Drupal\Core\Url::fromUserInput('/privacy-policy')->toString();
+    $text = str_starts_with($form_id, 'simplenews_')
+      ? t('By subscribing, you agree to receive our newsletter. You can unsubscribe at any time. See our <a href=":url">Privacy Policy</a>.', [':url' => $privacy_url])
+      : t('By submitting, you agree that Heaven Gold Real Estate may contact you about your enquiry. We do not share your details without your permission. See our <a href=":url">Privacy Policy</a>.', [':url' => $privacy_url]);
+    $form['privacy_notice'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $text,
+      '#attributes' => ['class' => ['form-privacy-notice']],
+      '#weight' => (isset($form['actions']['#weight']) ? $form['actions']['#weight'] : 100) - 1,
+    ];
+  }
+
   if ($form_id == 'user_register_form') {
     $form['actions']['submit']['#value'] = t('Sign Up');
     $form['account']['name']['#attributes']['class'][] = 'form-control';

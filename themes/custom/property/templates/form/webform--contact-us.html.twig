@@ -91,6 +91,9 @@
 
           <div class="hg-contact__field">{{ element.elements.your_message }}</div>
 
+          {# Privacy notice, added in property_form_alter(). #}
+          {{ element.privacy_notice }}
+
           <div class="hg-contact__actions">{{ element.actions }}</div>
         </form>
       </div>

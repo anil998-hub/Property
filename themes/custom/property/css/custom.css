@@ -1575,3 +1575,61 @@ h1.property-title {
     line-height: 34px;
   }
 }
+
+/* Privacy notice shown above the submit button on public forms (property_form_alter). */
+.form-privacy-notice {
+  margin: 4px 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--Note-2, #8e8e93);
+}
+.form-privacy-notice a {
+  color: var(--Primary, #f1913d);
+  text-decoration: underline;
+}
+
+/* Text pages created by scripts/week1-site-fixes.php (About us, Privacy policy):
+   readable column, spacing and list markers. Scoped to .hg-prose so other
+   basic pages (landing pages) are unaffected. */
+.hg-prose {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 48px 16px 64px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--Heading, #2c2e33);
+}
+.hg-prose h2 {
+  font-size: 36px;
+  line-height: 1.25;
+  margin: 0 0 20px;
+}
+.hg-prose h3 {
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 32px 0 12px;
+}
+.hg-prose p {
+  margin: 0 0 14px;
+}
+.hg-prose ul,
+.hg-prose ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+.hg-prose ul { list-style: disc; }
+.hg-prose ul li { list-style: disc; display: list-item; }
+.hg-prose ol li { list-style: decimal; display: list-item; }
+.hg-prose ol { list-style: decimal; }
+.hg-prose li {
+  margin-bottom: 8px;
+}
+.hg-prose a {
+  color: var(--Primary, #f1913d);
+  text-decoration: underline;
+}
+@media (max-width: 767px) {
+  .hg-prose { padding: 28px 16px 40px; font-size: 15px; }
+  .hg-prose h2 { font-size: 28px; }
+  .hg-prose h3 { font-size: 20px; margin-top: 26px; }
+}
