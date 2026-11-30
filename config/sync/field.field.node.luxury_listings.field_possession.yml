@@ -1,0 +1,19 @@
+uuid: 707bed35-10cc-47ba-bf8c-cb611079430d
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_possession
+    - node.type.luxury_listings
+id: node.luxury_listings.field_possession
+field_name: field_possession
+entity_type: node
+bundle: luxury_listings
+label: Possession
+description: 'For example "Ready to move" or "December 2027".'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

@@ -52,6 +52,44 @@ elements: |-
     '#counter_type': word
     '#counter_maximum': 200
     '#counter_maximum_message': 'Up to 200 words'
+  lead_attribution:
+    '#type': container
+    '#attributes':
+      class:
+        - webform-lead-attribution
+    lead_source:
+      '#type': hidden
+      '#title': 'Lead source'
+    utm_source:
+      '#type': hidden
+      '#title': 'UTM source'
+    utm_medium:
+      '#type': hidden
+      '#title': 'UTM medium'
+    utm_campaign:
+      '#type': hidden
+      '#title': 'UTM campaign'
+    utm_term:
+      '#type': hidden
+      '#title': 'UTM term'
+    utm_content:
+      '#type': hidden
+      '#title': 'UTM content'
+    gclid:
+      '#type': hidden
+      '#title': 'Google Ads click ID'
+    fbclid:
+      '#type': hidden
+      '#title': 'Meta click ID'
+    landing_page:
+      '#type': hidden
+      '#title': 'Landing page'
+    referrer:
+      '#type': hidden
+      '#title': Referrer
+    page_url:
+      '#type': hidden
+      '#title': 'Form page'
 css: ''
 javascript: ''
 settings:
@@ -235,5 +273,43 @@ access:
     roles: {  }
     users: {  }
     permissions: {  }
-handlers: {  }
+handlers:
+  email:
+    id: email
+    handler_id: email
+    label: 'Email to office'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: 0
+    settings:
+      states:
+        - completed
+      to_mail: realestate.heavengoldinfotech@gmail.com
+      to_options: {  }
+      bcc_mail: ''
+      bcc_options: {  }
+      cc_mail: ''
+      cc_options: {  }
+      from_mail: noreply@realestate.heavengoldinfotech.com
+      from_options: {  }
+      from_name: 'Heaven Gold Real Estate website'
+      reply_to: '[webform_submission:values:email:raw]'
+      return_path: ''
+      sender_mail: ''
+      sender_name: ''
+      subject: 'New enquiry from [webform_submission:values:name] ([webform_submission:values:lead_source])'
+      body: _default
+      excluded_elements: {  }
+      ignore_access: false
+      exclude_empty: true
+      exclude_empty_checkbox: false
+      exclude_attachments: false
+      html: true
+      attachments: false
+      twig: false
+      theme_name: ''
+      langcode: ''
+      parameters: {  }
+      debug: false
 variants: {  }

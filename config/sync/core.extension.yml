@@ -30,6 +30,7 @@ module:
   google_analytics: 0
   google_tag: 0
   help: 0
+  hg_leads: 0
   history: 0
   image: 0
   language: 0

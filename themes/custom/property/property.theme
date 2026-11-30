@@ -429,7 +429,7 @@ function property_preprocess_node(&$variables) {
         'effect' => 'fade',
       ],
       '#default_data' => [
-        'property_nid' => $node->id(),
+        'property_id' => $node->id(),
         'property_title' => $node->label(),
       ],
       '#entity_type' => 'node',
@@ -448,7 +448,7 @@ function property_preprocess_node(&$variables) {
         'effect' => 'fade',
       ],
       '#default_data' => [
-        'property_nid' => $node->id(),
+        'property_id' => $node->id(),
         'property_title' => $node->label(),
       ],
       '#entity_type' => 'node',
@@ -605,7 +605,7 @@ function property_theme_suggestions_form_alter(array &$suggestions, array $varia
 //         'effect' => 'fade',
 //       ],
 //       '#default_data' => [
-//         'property_nid' => $node->id(),
+//         'property_id' => $node->id(),
 //         'property_title' => $node->label(),
 //       ],
 //       '#entity_type' => 'node',

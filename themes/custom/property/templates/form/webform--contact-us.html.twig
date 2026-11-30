@@ -91,6 +91,9 @@
 
           <div class="hg-contact__field">{{ element.elements.your_message }}</div>
 
+          {# Hidden lead attribution fields (UTM, landing page, referrer), filled by hg_leads/js/attribution.js. #}
+          {{ element.elements.lead_attribution }}
+
           {# Privacy notice, added in property_form_alter(). #}
           {{ element.privacy_notice }}
 

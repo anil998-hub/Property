@@ -1,0 +1,19 @@
+uuid: b3a6b2d2-847f-45f4-bddd-41cae0777ec8
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_price_per_unit
+    - node.type.luxury_listings
+id: node.luxury_listings.field_price_per_unit
+field_name: field_price_per_unit
+entity_type: node
+bundle: luxury_listings
+label: 'Price per unit'
+description: 'For example "₹18,000 per sq yd" or "₹4,200 per sq ft". Shown in the property details.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

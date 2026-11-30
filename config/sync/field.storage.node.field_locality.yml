@@ -1,0 +1,21 @@
+uuid: 287ec3e0-e591-4366-868a-15401ccec3c0
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_locality
+field_name: field_locality
+entity_type: node
+type: string
+settings:
+  max_length: 128
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

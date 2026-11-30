@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * @file
+ * Lead tracking for Heaven Gold Real Estate.
+ *
+ * - Sends the GA4 "generate_lead" event (configured in the google_tag
+ *   container) after a successful enquiry, server-side, so it fires only for
+ *   submissions that were actually saved (not on clicks or failed validation).
+ * - Attaches the attribution script that fills the hidden UTM / landing page /
+ *   referrer fields of the lead forms (js/attribution.js).
+ */
+
+use Drupal\Core\EventSubscriber\MainContentViewSubscriber;
+use Drupal\webform\WebformSubmissionInterface;
+
+/**
+ * Webforms that count as leads.
+ */
+function hg_leads_webform_ids(): array {
+  return ['contact_us', 'property_contact_form', 'contact'];
+}
+
+/**
+ * Implements hook_webform_submission_insert().
+ */
+function hg_leads_webform_submission_insert(WebformSubmissionInterface $submission) {
+  if ($submission->isDraft() || !in_array($submission->getWebform()->id(), hg_leads_webform_ids(), TRUE)) {
+    return;
+  }
+  try {
+    $collector = \Drupal::service('google_tag.event_collector');
+    $request = \Drupal::request();
+    // AJAX submissions (listing enquiry form): google_tag adds the event to
+    // the AJAX response. Normal submissions redirect, so keep the event in the
+    // session until the next page is rendered.
+    if ($request->query->get(MainContentViewSubscriber::WRAPPER_FORMAT) === 'drupal_ajax' || $request->request->has('_drupal_ajax')) {
+      $collector->addEvent('generate_lead', ['currency' => 'INR']);
+    }
+    else {
+      $collector->addDelayedEvent('generate_lead', ['currency' => 'INR']);
+    }
+  }
+  catch (\Throwable $e) {
+    // Never block an enquiry because of analytics.
+    \Drupal::logger('hg_leads')->warning('generate_lead not queued: @m', ['@m' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function hg_leads_page_attachments(array &$attachments) {
+  if (\Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+  // Click tracking (call / WhatsApp) and the first-visit attribution capture
+  // run on every public page so the landing page and UTMs are remembered even
+  // when the visitor enquires on a later page.
+  $attachments['#attached']['library'][] = 'hg_leads/attribution';
+  $attachments['#attached']['library'][] = 'hg_leads/consent';
+}

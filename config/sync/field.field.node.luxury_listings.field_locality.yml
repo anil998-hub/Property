@@ -1,0 +1,19 @@
+uuid: 919c3498-adc8-4ed4-8e45-540cd33526e1
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_locality
+    - node.type.luxury_listings
+id: node.luxury_listings.field_locality
+field_name: field_locality
+entity_type: node
+bundle: luxury_listings
+label: Locality
+description: 'Sector, colony or area, for example "Sector 94, Bhiwadi".'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

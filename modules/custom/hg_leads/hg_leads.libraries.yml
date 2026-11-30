@@ -1,0 +1,15 @@
+attribution:
+  js:
+    js/attribution.js: { }
+  dependencies:
+    - core/drupal
+
+consent:
+  js:
+    js/consent.js: { }
+  css:
+    component:
+      css/consent.css: { }
+  dependencies:
+    - core/drupalSettings
+    - google_tag/gtag

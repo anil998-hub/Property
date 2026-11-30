@@ -37,6 +37,44 @@ elements: |-
   property_title:
     '#type': hidden
     '#title': 'Property Title'
+  lead_attribution:
+    '#type': container
+    '#attributes':
+      class:
+        - webform-lead-attribution
+    lead_source:
+      '#type': hidden
+      '#title': 'Lead source'
+    utm_source:
+      '#type': hidden
+      '#title': 'UTM source'
+    utm_medium:
+      '#type': hidden
+      '#title': 'UTM medium'
+    utm_campaign:
+      '#type': hidden
+      '#title': 'UTM campaign'
+    utm_term:
+      '#type': hidden
+      '#title': 'UTM term'
+    utm_content:
+      '#type': hidden
+      '#title': 'UTM content'
+    gclid:
+      '#type': hidden
+      '#title': 'Google Ads click ID'
+    fbclid:
+      '#type': hidden
+      '#title': 'Meta click ID'
+    landing_page:
+      '#type': hidden
+      '#title': 'Landing page'
+    referrer:
+      '#type': hidden
+      '#title': Referrer
+    page_url:
+      '#type': hidden
+      '#title': 'Form page'
   captcha:
     '#type': captcha
     '#captcha_type': captcha/Math
@@ -235,20 +273,20 @@ handlers:
     settings:
       states:
         - completed
-      to_mail: _default
+      to_mail: realestate.heavengoldinfotech@gmail.com
       to_options: {  }
       bcc_mail: ''
       bcc_options: {  }
       cc_mail: ''
       cc_options: {  }
-      from_mail: _default
+      from_mail: noreply@realestate.heavengoldinfotech.com
       from_options: {  }
-      from_name: _default
+      from_name: 'Heaven Gold Real Estate website'
       reply_to: ''
       return_path: ''
       sender_mail: ''
       sender_name: ''
-      subject: _default
+      subject: 'Property enquiry: [webform_submission:values:property_title] ([webform_submission:values:lead_source])'
       body: _default
       excluded_elements: {  }
       ignore_access: false
@@ -259,6 +297,7 @@ handlers:
       attachments: false
       twig: false
       theme_name: ''
+      langcode: ''
       parameters: {  }
       debug: false
   action:

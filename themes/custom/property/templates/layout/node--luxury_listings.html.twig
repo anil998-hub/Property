@@ -552,6 +552,21 @@ document.addEventListener('DOMContentLoaded', function() {
 									<p>{{ sqft }}sqft</p>
 								</li>
 							{% endif %}
+							{# Growth roadmap week 2: key facts buyers ask for first. Each row shows only when filled in. #}
+							{% set price_unit = node.field_price_per_unit.value|render|striptags|trim %}
+							{% if price_unit is not empty %}
+								<li class="flex">
+									<p class="fw-6">Price per unit</p>
+									<p>{{ price_unit }}</p>
+								</li>
+							{% endif %}
+							{% set locality = node.field_locality.value|render|striptags|trim %}
+							{% if locality is not empty %}
+								<li class="flex">
+									<p class="fw-6">Locality</p>
+									<p>{{ locality }}</p>
+								</li>
+							{% endif %}
 							{% set rooms = node.field_rooms.value|render|striptags|trim %}
 							{% if rooms is not empty %}
 								<li class="flex">
@@ -587,6 +602,20 @@ document.addEventListener('DOMContentLoaded', function() {
 								<li class="flex">
 									<p class="fw-6">Status</p>
 									<p>{{ trade }}</p>
+								</li>
+							{% endif %}
+							{% set possession = node.field_possession.value|render|striptags|trim %}
+							{% if possession is not empty %}
+								<li class="flex">
+									<p class="fw-6">Possession</p>
+									<p>{{ possession }}</p>
+								</li>
+							{% endif %}
+							{% set rera = node.field_rera_number.value|render|striptags|trim %}
+							{% if rera is not empty %}
+								<li class="flex">
+									<p class="fw-6">RERA no.</p>
+									<p>{{ rera }}</p>
 								</li>
 							{% endif %}
 							{% set list = node.field_list.value|render|striptags|trim %}

@@ -8,7 +8,7 @@ weight: 0
 tag_container_ids:
   - G-ZYRX1BLLDL
 advanced_settings:
-  consent_mode: false
+  consent_mode: true
 dimensions_metrics: {  }
 conditions: {  }
 events:

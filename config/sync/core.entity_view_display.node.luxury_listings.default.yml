@@ -14,11 +14,15 @@ dependencies:
     - field.field.node.luxury_listings.field_flats
     - field.field.node.luxury_listings.field_image
     - field.field.node.luxury_listings.field_list
+    - field.field.node.luxury_listings.field_locality
     - field.field.node.luxury_listings.field_metatag
     - field.field.node.luxury_listings.field_money
+    - field.field.node.luxury_listings.field_possession
+    - field.field.node.luxury_listings.field_price_per_unit
     - field.field.node.luxury_listings.field_properties
     - field.field.node.luxury_listings.field_property_details
     - field.field.node.luxury_listings.field_real_time_seos
+    - field.field.node.luxury_listings.field_rera_number
     - field.field.node.luxury_listings.field_rooms
     - field.field.node.luxury_listings.field_sqft
     - field.field.node.luxury_listings.field_trade
@@ -211,4 +215,8 @@ content:
     weight: 1
     region: content
 hidden:
+  field_locality: true
+  field_possession: true
+  field_price_per_unit: true
+  field_rera_number: true
   langcode: true

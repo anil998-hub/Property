@@ -74,7 +74,7 @@ $pages = [
 <p>You can ask us to access, correct or erase your personal data, withdraw any consent you gave, and raise a grievance. Write to <a href="mailto:realestate.heavengoldinfotech@gmail.com">realestate.heavengoldinfotech@gmail.com</a> and we will respond as soon as possible and within the time required by law. If you are not satisfied with our response, you may approach the Data Protection Board of India.</p>
 
 <h3>Cookies and analytics</h3>
-<p>We use Google Analytics to understand how visitors use the site. You can block or delete cookies in your browser settings; the site will still work.</p>
+<p>We use Google Analytics to understand how visitors use the site and Google advertising tools to measure our ads. They set cookies only if you click "Accept" in the cookie banner. If you decline, they send limited measurement data without cookies. You can change your choice at any time in <a href="#cookie-settings">cookie settings</a>, and you can block or delete cookies in your browser settings; the site will still work.</p>
 
 <h3>Security</h3>
 <p>We use HTTPS encryption and limit access to your data to the people who need it to help you.</p>
