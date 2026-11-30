@@ -1633,3 +1633,13 @@ h1.property-title {
   .hg-prose h2 { font-size: 28px; }
   .hg-prose h3 { font-size: 20px; margin-top: 26px; }
 }
+
+/* Long contact email links: no automatic hyphen ("gmail.-com"); shrink a
+   little on small phones so the address fits on one line. */
+a[href^="mailto:"] {
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+@media (max-width: 420px) {
+  h6 > a[href^="mailto:"] { font-size: 15px; }
+}

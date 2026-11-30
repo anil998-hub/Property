@@ -39,7 +39,7 @@ $pages = [
 <p>This policy explains how Heaven Gold Real Estate ("we", "us") collects, uses and protects your personal data when you use this website or contact us about property. We process personal data in line with India's Digital Personal Data Protection Act, 2023.</p>
 
 <h3>Who we are</h3>
-<p>Heaven Gold Real Estate, {$office}. Email: <a href="mailto:realestate.heavengold@gmail.com">realestate.heavengold@gmail.com</a>, phone/WhatsApp: <a href="tel:+919983605466">+91 99836 05466</a>.</p>
+<p>Heaven Gold Real Estate, {$office}. Email: <a href="mailto:realestate.heavengoldinfotech@gmail.com">realestate.heavengoldinfotech@gmail.com</a>, phone/WhatsApp: <a href="tel:+919983605466">+91 99836 05466</a>.</p>
 
 <h3>What we collect</h3>
 <ul>
@@ -71,7 +71,7 @@ $pages = [
 <p>We keep enquiry details for as long as needed to respond and follow up with you, and then delete them unless we must keep them longer by law.</p>
 
 <h3>Your rights</h3>
-<p>You can ask us to access, correct or erase your personal data, withdraw any consent you gave, and raise a grievance. Write to <a href="mailto:realestate.heavengold@gmail.com">realestate.heavengold@gmail.com</a> and we will respond as soon as possible and within the time required by law. If you are not satisfied with our response, you may approach the Data Protection Board of India.</p>
+<p>You can ask us to access, correct or erase your personal data, withdraw any consent you gave, and raise a grievance. Write to <a href="mailto:realestate.heavengoldinfotech@gmail.com">realestate.heavengoldinfotech@gmail.com</a> and we will respond as soon as possible and within the time required by law. If you are not satisfied with our response, you may approach the Data Protection Board of India.</p>
 
 <h3>Cookies and analytics</h3>
 <p>We use Google Analytics to understand how visitors use the site. You can block or delete cookies in your browser settings; the site will still work.</p>
@@ -113,7 +113,7 @@ HTML,
 <h3>Visit or contact us</h3>
 <p><strong>Office:</strong> {$office}<br>
 <strong>Phone / WhatsApp:</strong> <a href="tel:+919983605466">+91 99836 05466</a><br>
-<strong>Email:</strong> <a href="mailto:realestate.heavengold@gmail.com">realestate.heavengold@gmail.com</a><br>
+<strong>Email:</strong> <a href="mailto:realestate.heavengoldinfotech@gmail.com">realestate.heavengoldinfotech@gmail.com</a><br>
 <strong>Instagram:</strong> <a href="https://www.instagram.com/realestate.heavengold/">@realestate.heavengold</a></p>
 <p><a href="contact-us">Send us a message</a> and we will get back to you.</p>
 HTML,
@@ -217,6 +217,51 @@ foreach ($storage->loadByProperties(['menu_name' => 'main', 'title' => 'page2'])
       $junk->set('enabled', FALSE)->save();
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// 3. Official contact email (confirmed by the owner 2026-11-30).
+// ---------------------------------------------------------------------------
+// Replaces the two older addresses in content: block bodies (footer), page
+// bodies and node metatags (homepage og:email). The lookbehind stops the
+// pattern matching the new address, which ends in "heavengoldinfotech@gmail.com",
+// so re-runs are no-ops.
+$new_email = 'realestate.heavengoldinfotech@gmail.com';
+$old_email = '/(?<![\w.])(?:realestate\.heavengold|heavengoldinfotech)@gmail\.com/';
+$fix = static function ($entity, string $field, string $label) use ($old_email, $new_email, $say, $dry_run) {
+  if (!$entity->hasField($field) || $entity->get($field)->isEmpty()) {
+    return;
+  }
+  $item = $entity->get($field)->first();
+  $prop = 'value';
+  $before = (string) $item->get($prop)->getValue();
+  $after = preg_replace($old_email, $new_email, $before);
+  if ($after === $before) {
+    return;
+  }
+  $say(sprintf('  %s: email -> %s', $label, $new_email));
+  if (!$dry_run) {
+    $item->set($prop, $after);
+    if (method_exists($entity, 'setNewRevision')) {
+      $entity->setNewRevision(TRUE);
+      if (method_exists($entity, 'setRevisionLogMessage')) {
+        $entity->setRevisionLogMessage('Official contact email (scripts/week1-site-fixes.php).');
+      }
+    }
+    if ($entity->hasField('path')) {
+      $entity->path->pathauto = \Drupal\pathauto\PathautoState::SKIP;
+    }
+    $entity->save();
+  }
+};
+$etm = \Drupal::entityTypeManager();
+foreach ($etm->getStorage('block_content')->loadMultiple() as $block) {
+  $fix($block, 'body', sprintf('block "%s"', $block->label()));
+}
+$nids = $etm->getStorage('node')->getQuery()->accessCheck(FALSE)->execute();
+foreach ($etm->getStorage('node')->loadMultiple($nids) as $node) {
+  $fix($node, 'body', sprintf('node %d "%s" body', $node->id(), $node->label()));
+  $fix($node, 'field_metatag', sprintf('node %d "%s" metatags', $node->id(), $node->label()));
 }
 
 $say('== Done ==');

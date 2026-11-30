@@ -111,7 +111,7 @@ function property_page_attachments_alter(array &$attachments) {
         '#tag' => 'meta',
         '#attributes' => [
           'name' => 'description',
-          'content' => 'Contact Heaven Gold Real Estate for plots, flats and villas in Bhiwadi, Tapukara and Dharuhera. Call or WhatsApp +91 99836 05466, email realestate.heavengold@gmail.com, or send us a message.',
+          'content' => 'Contact Heaven Gold Real Estate for plots, flats and villas in Bhiwadi, Tapukara and Dharuhera. Call or WhatsApp +91 99836 05466, email realestate.heavengoldinfotech@gmail.com, or send us a message.',
         ],
       ],
       'property_contact_description',
@@ -147,7 +147,7 @@ function property_structured_data(array &$attachments) {
     'name' => $name,
     'url' => $home,
     'telephone' => '+91-9983605466',
-    'email' => 'realestate.heavengold@gmail.com',
+    'email' => 'realestate.heavengoldinfotech@gmail.com',
     'areaServed' => [
       ['@type' => 'City', 'name' => 'Bhiwadi', 'containedInPlace' => ['@type' => 'State', 'name' => 'Rajasthan']],
       ['@type' => 'Place', 'name' => 'Tapukara', 'containedInPlace' => ['@type' => 'State', 'name' => 'Rajasthan']],
