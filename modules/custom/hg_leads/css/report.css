@@ -25,6 +25,7 @@ ul.hg-report__totals {
   padding: 0;
   list-style: none;
 }
+.item-list ul.hg-report__totals > li,
 .hg-report__totals li {
   list-style: none;
   margin: 0;
