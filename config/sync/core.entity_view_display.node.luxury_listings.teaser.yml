@@ -27,6 +27,7 @@ dependencies:
     - field.field.node.luxury_listings.field_rooms
     - field.field.node.luxury_listings.field_sqft
     - field.field.node.luxury_listings.field_trade
+    - field.field.node.luxury_listings.field_vendor
     - field.field.node.luxury_listings.field_videos
     - image.style.medium
     - node.type.luxury_listings
@@ -85,5 +86,6 @@ hidden:
   field_rooms: true
   field_sqft: true
   field_trade: true
+  field_vendor: true
   field_videos: true
   langcode: true

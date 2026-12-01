@@ -1,0 +1,9 @@
+uuid: 335c78d1-6e48-45b8-a161-51505f809b82
+langcode: en-gb
+status: true
+dependencies: {  }
+name: Vendor
+vid: vendor
+description: 'Builders, agents and owners whose listings we publish. Enquiries about their listings are emailed to them (with a copy to HQ). Contact details are private: vendor pages are not public.'
+weight: 0
+new_revision: false

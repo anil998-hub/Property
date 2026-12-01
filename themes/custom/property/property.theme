@@ -527,6 +527,16 @@ function property_form_alter(&$form, FormStateInterface $form_state, $form_id){
     $text = str_starts_with($form_id, 'simplenews_')
       ? t('By subscribing, you agree to receive our newsletter. You can unsubscribe at any time. See our <a href=":url">Privacy Policy</a>.', [':url' => $privacy_url])
       : t('By submitting, you agree that Heaven Gold Real Estate may contact you about your enquiry. We do not share your details without your permission. See our <a href=":url">Privacy Policy</a>.', [':url' => $privacy_url]);
+    // Listings with a vendor: the enquiry is also emailed to the builder or
+    // agent (hg_leads VendorRoutingHandler), so say so and get agreement.
+    if (str_starts_with($form_id, 'webform_submission_property_contact_form') && function_exists('hg_leads_listing_vendor')) {
+      $submission = $form_state->getFormObject()->getEntity();
+      $vendor = hg_leads_listing_vendor($submission->getElementData('property_id'));
+      if ($vendor) {
+        $text = t('By submitting, you agree that Heaven Gold Real Estate and @vendor, the builder or agent of this property, may contact you about your enquiry. We share your name, mobile number and message with them only for this enquiry. See our <a href=":url">Privacy Policy</a>.', ['@vendor' => $vendor->label(), ':url' => $privacy_url]);
+        $form['#cache']['tags'] = array_merge($form['#cache']['tags'] ?? [], $vendor->getCacheTags());
+      }
+    }
     $form['privacy_notice'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',

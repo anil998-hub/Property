@@ -1,6 +1,6 @@
 name: 'Heaven Gold leads'
 type: module
-description: 'Lead tracking: GA4 generate_lead on webform enquiries and lead attribution (UTM, landing page, referrer) in hidden webform fields.'
+description: 'Lead tracking (GA4 events, UTM attribution in hidden webform fields) and lead routing to listing vendors.'
 package: Custom
 core_version_requirement: ^10 || ^11
 dependencies:

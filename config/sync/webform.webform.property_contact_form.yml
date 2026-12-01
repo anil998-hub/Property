@@ -1,7 +1,9 @@
 uuid: bec55e9d-334d-4f01-adab-9cc97a9314d0
 langcode: en-gb
 status: open
-dependencies: {  }
+dependencies:
+  module:
+    - hg_leads
 weight: 0
 open: null
 close: null
@@ -37,6 +39,9 @@ elements: |-
   property_title:
     '#type': hidden
     '#title': 'Property Title'
+  routed_to:
+    '#type': hidden
+    '#title': 'Sent to vendor'
   lead_attribution:
     '#type': container
     '#attributes':
@@ -318,4 +323,14 @@ handlers:
       message: '<div class="alert alert-success"><h4>Thank you for your interest!</h4><p>Your inquiry about <strong>[webform_submission:values:property_title]</strong> has been sent.</p><p>An agent will contact you within 24 hours.</p></div><p>Confirmation back link: No</p>'
       message_type: status
       debug: false
+  vendor_routing:
+    id: hg_vendor_routing
+    handler_id: vendor_routing
+    label: 'Send to listing vendor'
+    notes: ''
+    status: true
+    conditions: {  }
+    weight: -10
+    settings:
+      reply_to: realestate.heavengoldinfotech@gmail.com
 variants: {  }

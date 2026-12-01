@@ -1,0 +1,24 @@
+uuid: 6a8a7e3b-316f-4bcc-a891-4105ed5ff9e7
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.vendor.field_vendor_contact
+    - field.field.taxonomy_term.vendor.field_vendor_emails
+    - field.field.taxonomy_term.vendor.field_vendor_phone
+    - field.field.taxonomy_term.vendor.field_vendor_rera
+    - field.field.taxonomy_term.vendor.field_vendor_send_leads
+    - taxonomy.vocabulary.vendor
+id: taxonomy_term.vendor.default
+targetEntityType: taxonomy_term
+bundle: vendor
+mode: default
+content: {  }
+hidden:
+  description: true
+  field_vendor_contact: true
+  field_vendor_emails: true
+  field_vendor_phone: true
+  field_vendor_rera: true
+  field_vendor_send_leads: true
+  langcode: true

@@ -1,0 +1,28 @@
+uuid: 176f383a-04c6-44b6-9394-dc3fb83c4c48
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_vendor
+    - node.type.luxury_listings
+    - taxonomy.vocabulary.vendor
+id: node.luxury_listings.field_vendor
+field_name: field_vendor
+entity_type: node
+bundle: luxury_listings
+label: Vendor
+description: 'Builder, agent or owner of this listing. Enquiries are emailed to them (copy to HQ). Leave empty to keep enquiries at HQ.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      vendor: vendor
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+field_type: entity_reference

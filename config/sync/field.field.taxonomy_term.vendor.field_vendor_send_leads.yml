@@ -1,0 +1,23 @@
+uuid: afddb637-f619-480f-9368-79c6fe8fb3c5
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_vendor_send_leads
+    - taxonomy.vocabulary.vendor
+id: taxonomy_term.vendor.field_vendor_send_leads
+field_name: field_vendor_send_leads
+entity_type: taxonomy_term
+bundle: vendor
+label: 'Send enquiries to this vendor'
+description: 'Untick to keep enquiries at HQ only (for example before the agreement is signed).'
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'Yes'
+  off_label: 'No'
+field_type: boolean

@@ -1,0 +1,19 @@
+uuid: 2bb289b1-714f-4926-80f2-9db32692aee7
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_vendor_emails
+    - taxonomy.vocabulary.vendor
+id: taxonomy_term.vendor.field_vendor_emails
+field_name: field_vendor_emails
+entity_type: taxonomy_term
+bundle: vendor
+label: 'Lead email addresses'
+description: "Enquiries about this vendor's listings are sent to these addresses."
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: email

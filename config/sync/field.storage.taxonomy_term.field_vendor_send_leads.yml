@@ -1,0 +1,18 @@
+uuid: 396040e1-56eb-44f8-8759-4160a5daa2ef
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - taxonomy
+id: taxonomy_term.field_vendor_send_leads
+field_name: field_vendor_send_leads
+entity_type: taxonomy_term
+type: boolean
+settings: {  }
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

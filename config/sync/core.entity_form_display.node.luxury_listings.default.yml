@@ -26,6 +26,7 @@ dependencies:
     - field.field.node.luxury_listings.field_rooms
     - field.field.node.luxury_listings.field_sqft
     - field.field.node.luxury_listings.field_trade
+    - field.field.node.luxury_listings.field_vendor
     - field.field.node.luxury_listings.field_videos
     - image.style.thumbnail
     - node.type.luxury_listings
@@ -238,6 +239,12 @@ content:
   field_trade:
     type: options_select
     weight: 22
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_vendor:
+    type: options_select
+    weight: 30
     region: content
     settings: {  }
     third_party_settings: {  }

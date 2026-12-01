@@ -90,3 +90,81 @@ function hg_leads_page_attachments_alter(array &$attachments) {
     $attachments['#cache']['max-age'] = 0;
   }
 }
+
+/**
+ * The vendor that enquiries about a listing should be emailed to, if any.
+ *
+ * @param mixed $listing_id
+ *   The listing node ID (the enquiry form's "property_id").
+ *
+ * @return \Drupal\taxonomy\TermInterface|null
+ *   The vendor term, or NULL when the listing has no vendor, the vendor's
+ *   "Send enquiries" option is off, or it has no email address.
+ */
+function hg_leads_listing_vendor($listing_id): ?\Drupal\taxonomy\TermInterface {
+  if (!is_scalar($listing_id) || !ctype_digit((string) $listing_id)) {
+    return NULL;
+  }
+  $listing = \Drupal::entityTypeManager()->getStorage('node')->load($listing_id);
+  if (!$listing || $listing->bundle() !== 'luxury_listings' || !$listing->hasField('field_vendor')) {
+    return NULL;
+  }
+  $vendor = $listing->get('field_vendor')->entity;
+  if (!$vendor || !$vendor->get('field_vendor_send_leads')->value || !hg_leads_vendor_emails($vendor)) {
+    return NULL;
+  }
+  return $vendor;
+}
+
+/**
+ * A vendor's lead email addresses.
+ */
+function hg_leads_vendor_emails(\Drupal\taxonomy\TermInterface $vendor): array {
+  $emails = [];
+  foreach ($vendor->get('field_vendor_emails') as $item) {
+    if (\Drupal::service('email.validator')->isValid((string) $item->value)) {
+      $emails[] = $item->value;
+    }
+  }
+  return $emails;
+}
+
+/**
+ * Implements hook_mail().
+ */
+function hg_leads_mail($key, &$message, $params) {
+  if ($key !== 'vendor_lead') {
+    return;
+  }
+  $message['subject'] = 'New enquiry: ' . $params['listing_title'] . ' (Heaven Gold Real Estate)';
+  $message['body'][] = implode("\n", [
+    'Hello ' . $params['contact'] . ',',
+    '',
+    'A buyer has enquired about your property on realestate.heavengoldinfotech.com.',
+    '',
+    'Property: ' . $params['listing_title'],
+    'Link: ' . $params['listing_url'],
+    '',
+    'Name: ' . $params['name'],
+    'Mobile: ' . $params['mobile'],
+    'Message: ' . $params['message'],
+    '',
+    'Please call the buyer as soon as possible, ideally within 15 minutes.',
+    'Reply to this email to tell us how it went (contacted, visit booked, not interested); your reply goes to the Heaven Gold team.',
+    '',
+    'Enquiry reference: HG-' . $params['sid'],
+    'Heaven Gold Real Estate, +91 99836 05466',
+  ]);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for taxonomy_term.
+ *
+ * Vendor terms hold private contact details: no public term pages.
+ */
+function hg_leads_taxonomy_term_access(\Drupal\Core\Entity\EntityInterface $term, $operation, \Drupal\Core\Session\AccountInterface $account) {
+  if ($term->bundle() === 'vendor' && $operation === 'view') {
+    return \Drupal\Core\Access\AccessResult::forbiddenIf(!$account->hasPermission('administer taxonomy'))->cachePerPermissions();
+  }
+  return \Drupal\Core\Access\AccessResult::neutral();
+}

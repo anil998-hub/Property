@@ -1,0 +1,19 @@
+uuid: 6bc3f6d7-55fb-4f63-871e-db65305adcf0
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_vendor_contact
+    - taxonomy.vocabulary.vendor
+id: taxonomy_term.vendor.field_vendor_contact
+field_name: field_vendor_contact
+entity_type: taxonomy_term
+bundle: vendor
+label: 'Contact person'
+description: 'Who the lead emails are addressed to, e.g. "Rahul (sales head)".'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string
