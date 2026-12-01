@@ -1706,3 +1706,17 @@ fieldset[data-drupal-selector="edit-partner-help"] .fieldset__description {
   line-height: 1.5;
   color: var(--Text, #5c5e61);
 }
+
+/* Listing enquiry form: "When do you plan to buy?" select, sized like the
+   text inputs (the theme's select style is a small Bootstrap control). */
+.webform-submission-property-contact-form-form select[name="timeline"] {
+  width: 100%;
+  height: 54px;
+  padding: 0 40px 0 15px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: rgb(92, 94, 97);
+  background-color: #fff;
+  border: 1px solid #ececec;
+  border-radius: 16px;
+}

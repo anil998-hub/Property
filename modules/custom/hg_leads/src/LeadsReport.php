@@ -20,7 +20,17 @@ class LeadsReport {
   const FIELDS = [
     'lead_source', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term',
     'gclid', 'fbclid', 'landing_page', 'property_title', 'routed_to',
-    'partner_help', 'full_name', 'name', 'mobile_number', 'mobile', 'phone_number',
+    'partner_help', 'timeline', 'full_name', 'name', 'mobile_number', 'mobile', 'phone_number',
+  ];
+
+  /**
+   * Buying timeline labels (property_contact_form and buyer_requirement).
+   */
+  const TIMELINES = [
+    'now' => 'Immediately',
+    '1_3m' => 'In 1–3 months',
+    '3_6m' => 'In 3–6 months',
+    'exploring' => 'Just exploring',
   ];
 
   public function __construct(protected Connection $database) {}
@@ -83,6 +93,7 @@ class LeadsReport {
       $row['property'] = $v('property_title');
       $row['routed_to'] = $v('routed_to');
       $row['partner_help'] = $row['data']['partner_help'] ?? [];
+      $row['timeline'] = self::TIMELINES[$v('timeline')] ?? '';
     }
     return $rows;
   }

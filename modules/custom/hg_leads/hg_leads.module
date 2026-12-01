@@ -168,3 +168,52 @@ function hg_leads_taxonomy_term_access(\Drupal\Core\Entity\EntityInterface $term
   }
   return \Drupal\Core\Access\AccessResult::neutral();
 }
+
+/**
+ * Implements hook_mail_alter().
+ *
+ * Office emails for leads (each lead form's "email" handler): one-tap Call
+ * and WhatsApp links at the top, so the team can reply from the phone within
+ * minutes, and "HOT:" in the subject when the buyer wants to buy now.
+ */
+function hg_leads_mail_alter(array &$message) {
+  $submission = $message['params']['webform_submission'] ?? NULL;
+  if ($message['module'] !== 'webform' || !$submission instanceof WebformSubmissionInterface) {
+    return;
+  }
+  $webform_id = $submission->getWebform()->id();
+  if (!isset(hg_leads_webform_events()[$webform_id]) || $message['key'] !== $webform_id . '_email') {
+    return;
+  }
+  $value = static fn(array $keys) => trim((string) current(array_filter(array_map(static fn($k) => $submission->getElementData($k), $keys))));
+  if ($value(['timeline']) === 'now') {
+    $message['subject'] = 'HOT: ' . $message['subject'];
+  }
+
+  // Indian mobile numbers: 10 digits, optionally with +91 / 91 / 0 in front.
+  $digits = preg_replace('/\D+/', '', $value(['mobile_number', 'mobile', 'phone_number']));
+  if (preg_match('/^(?:91|0)?([6-9]\d{9})$/', $digits, $m)) {
+    $name = $value(['full_name', 'name']);
+    // Listing titles are SEO titles ("Trehan Heights Bhiwadi | Affordable
+    // 2 BHK Flats ..."); the part before "|" reads naturally in a greeting.
+    $about = trim(explode('|', $value(['property_title']))[0]);
+    $greeting = 'Hi' . ($name !== '' ? ' ' . $name : '') . ', this is Heaven Gold Real Estate'
+      . ($about !== '' ? ' about your enquiry for ' . $about : ' about your enquiry') . '.';
+    $tel = 'tel:+91' . $m[1];
+    $wa = 'https://wa.me/91' . $m[1] . '?text=' . rawurlencode($greeting);
+    $timelines = ['now' => 'Immediately', '1_3m' => 'In 1–3 months', '3_6m' => 'In 3–6 months', 'exploring' => 'Just exploring'];
+    $when = $timelines[$value(['timeline'])] ?? '';
+    if (!empty($message['params']['html'])) {
+      $e = static fn(string $s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+      $block = '<p style="margin:0 0 16px;padding:12px 16px;background:#fff4ea;border-radius:8px;font-size:15px">'
+        . '<strong>Reply now:</strong> <a href="' . $e($tel) . '">Call +91 ' . $e($m[1]) . '</a>'
+        . ' &nbsp;|&nbsp; <a href="' . $e($wa) . '">WhatsApp</a>'
+        . ($when !== '' ? '<br>Plans to buy: <strong>' . $e($when) . '</strong>' : '')
+        . '</p>';
+      array_unshift($message['body'], \Drupal\Core\Render\Markup::create($block));
+    }
+    else {
+      array_unshift($message['body'], "Reply now: call +91 {$m[1]} or WhatsApp $wa" . ($when !== '' ? "\nPlans to buy: $when" : '') . "\n");
+    }
+  }
+}

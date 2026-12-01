@@ -135,6 +135,28 @@ class LeadsReportController extends ControllerBase {
       '#suffix' => '<p class="hg-report__note">' . $this->t('Cost per <em>qualified</em> lead = ad spend ÷ the leads your sales team marked qualified in the lead sheet (match them by the HG- reference in the CSV).') . ($not_recorded ? ' ' . $this->t('"Not recorded": enquiries sent before source tracking was added, or from browsers that block scripts.') : '') . '</p>',
     ];
 
+    // Lead quality by channel: how soon buyers plan to buy (optional
+    // question on the enquiry form, required on the requirement form).
+    $quality = [];
+    foreach ($buyer as $r) {
+      $quality[$r['channel']][$r['timeline'] ?: 'Not answered'] = ($quality[$r['channel']][$r['timeline'] ?: 'Not answered'] ?? 0) + 1;
+    }
+    $columns = array_merge(array_values(LeadsReport::TIMELINES), ['Not answered']);
+    $quality_rows = [];
+    foreach ($quality as $channel => $counts) {
+      $total = array_sum($counts) - ($counts['Not answered'] ?? 0);
+      $soon = ($counts['Immediately'] ?? 0) + ($counts['In 1–3 months'] ?? 0);
+      $quality_rows[] = array_merge([$channel], array_map(static fn($c) => $counts[$c] ?? 0, $columns), [$pct($soon, $total)]);
+    }
+    usort($quality_rows, static fn($a, $b) => array_sum(array_slice($b, 1, 5)) <=> array_sum(array_slice($a, 1, 5)));
+    $build['quality'] = [
+      '#type' => 'table',
+      '#caption' => $this->t('Buyer leads by channel and buying timeline'),
+      '#header' => array_merge([$this->t('Channel')], $columns, [$this->t('Buying within 3 months')]),
+      '#rows' => $quality_rows,
+      '#suffix' => '<p class="hg-report__note">' . $this->t('A channel whose leads mostly plan to buy within 3 months brings better leads than one with the same number of "just exploring" leads. "Buying within 3 months" counts only leads who answered.') . '</p>',
+    ];
+
     // By source / medium and campaign.
     $by = [];
     foreach ($buyer as $r) {
@@ -205,14 +227,14 @@ class LeadsReportController extends ControllerBase {
     $out = fopen('php://temp', 'r+');
     // UTF-8 BOM so Excel shows ₹ and Hindi names correctly.
     fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['Reference', 'Date', 'Time', 'Type', 'Form', 'Channel', 'Source / medium', 'Campaign', 'Keyword', 'Landing page', 'Property', 'Sent to vendor', 'Home loan', 'Legal check', 'Name', 'Mobile']);
+    fputcsv($out, ['Reference', 'Date', 'Time', 'Type', 'Form', 'Channel', 'Source / medium', 'Campaign', 'Keyword', 'Landing page', 'Property', 'Sent to vendor', 'Buying timeline', 'Home loan', 'Legal check', 'Name', 'Mobile']);
     $tz = $f['from']->getTimezone();
     foreach ($rows as $r) {
       $at = (new \DateTimeImmutable('@' . $r['created']))->setTimezone($tz);
       $line = [
         'HG-' . $r['sid'], $at->format('Y-m-d'), $at->format('H:i'), $r['type'], $labels[$r['webform']] ?? $r['webform'],
         $r['channel'], $r['source'], $r['campaign'], implode(', ', $r['data']['utm_term'] ?? []), $r['landing'],
-        $r['property'], $r['routed_to'],
+        $r['property'], $r['routed_to'], $r['timeline'],
         in_array('home_loan', $r['partner_help'], TRUE) ? 'yes' : '',
         in_array('legal_check', $r['partner_help'], TRUE) ? 'yes' : '',
         $r['name'], $r['mobile'],

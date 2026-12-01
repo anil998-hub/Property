@@ -33,6 +33,15 @@ elements: |-
     '#counter_minimum': 20
     '#counter_maximum': 80
     '#counter_maximum_message': '20-80 words'
+  timeline:
+    '#type': select
+    '#title': 'When do you plan to buy?'
+    '#empty_option': Optional
+    '#options':
+      now: Immediately
+      1_3m: 'In 1–3 months'
+      3_6m: 'In 3–6 months'
+      exploring: 'Just exploring'
   partner_help:
     '#type': checkboxes
     '#title': 'Want help with a home loan or a legal check? (optional)'
