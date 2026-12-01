@@ -1,0 +1,76 @@
+{#
+/**
+ * @file
+ * Shared layout for the lead webform pages (List your property, Post your
+ * requirement). Included by webform--list-property.html.twig and
+ * webform--buyer-requirement.html.twig with these variables:
+ * - eyebrow, heading, lead: page intro (heading is the page's <h1>).
+ * - steps: list of {title, text} shown in the side panel.
+ * - form_title: heading above the form.
+ *
+ * Reuses the contact page styles (css/contact.css, .hg-contact) so the three
+ * forms look the same. Unlike the contact page, all form elements are printed
+ * via {{ children }}, so fields added in the Webform UI appear automatically.
+ * The contact details are the same as in the header and footer.
+ */
+#}
+{{ attach_library('property/contact-page') }}
+
+<section class="hg-contact hg-lead">
+  <div class="tf-container">
+
+    <header class="hg-contact__intro">
+      <span class="hg-contact__eyebrow">{{ eyebrow }}</span>
+      <h1 class="hg-contact__title">{{ heading }}</h1>
+      <p class="hg-contact__lead">{{ lead }}</p>
+    </header>
+
+    <div class="hg-contact__grid">
+
+      <aside class="hg-contact__info" aria-label="{{ 'How it works'|t }}">
+        <h2 class="hg-contact__info-title">How it works</h2>
+        <ol class="hg-lead__steps">
+          {% for step in steps %}
+            <li>
+              <span class="hg-lead__step-title">{{ step.title }}</span>
+              <span class="hg-lead__step-text">{{ step.text }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+
+        <p class="hg-contact__info-text">Prefer to talk? Call or WhatsApp us.</p>
+        <ul class="hg-contact__list">
+          <li>
+            <a class="hg-contact__item" href="tel:+919983605466">
+              <span class="hg-contact__icon" aria-hidden="true"><i class="fa-solid fa-phone"></i></span>
+              <span>
+                <span class="hg-contact__label">Call us</span>
+                <span class="hg-contact__value">+91 99836 05466</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="hg-contact__item" href="https://wa.me/919983605466/?text=Hi%2C%20I%27m%20interested" target="_blank" rel="noopener">
+              <span class="hg-contact__icon hg-contact__icon--whatsapp" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
+              <span>
+                <span class="hg-contact__label">WhatsApp</span>
+                <span class="hg-contact__value">Chat with us</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <div class="hg-contact__card">
+        <form{{ attributes.addClass('hg-contact__form') }}>
+          {{ title_prefix }}
+          <h2 class="hg-contact__form-title">{{ form_title }}</h2>
+          <p class="hg-contact__form-note">Fields marked <span class="hg-contact__req" aria-hidden="true">*</span> are required.</p>
+          {{ children }}
+          {{ title_suffix }}
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>

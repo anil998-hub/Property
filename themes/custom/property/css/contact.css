@@ -437,3 +437,225 @@ a.hg-contact__item:focus-visible {
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Lead form pages (List your property, Post your requirement):
+   templates/form/hg-lead-form.html.twig. These print every webform element
+   via {{ children }}, so spacing, radios, checkboxes and fieldsets are styled
+   here.
+   ------------------------------------------------------------------------- */
+.hg-lead .hg-contact__form > .form-item,
+.hg-lead .hg-contact__form > fieldset,
+.hg-lead .hg-contact__form > .js-form-wrapper,
+.hg-lead .hg-contact__form > .captcha,
+.hg-lead .hg-contact__form > .form-privacy-notice {
+  margin: 0 0 20px;
+}
+.hg-lead .hg-contact__form > .webform-lead-attribution {
+  margin: 0;
+}
+
+/* Steps in the side panel. */
+.hg-lead__steps {
+  counter-reset: hg-step;
+  list-style: none;
+  margin: 8px 0 28px;
+  padding: 0;
+  position: relative;
+  z-index: 1;
+}
+.hg-lead__steps li {
+  counter-increment: hg-step;
+  position: relative;
+  padding: 0 0 18px 46px;
+  list-style: none;
+}
+.hg-lead__steps li::before {
+  content: counter(hg-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--hgc-primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 30px;
+  text-align: center;
+}
+.hg-lead__step-title {
+  display: block;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.hg-lead__step-text {
+  display: block;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, .75);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Radios and checkboxes (fieldsets). */
+.hg-lead fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.hg-lead fieldset > legend {
+  float: none;
+  width: auto;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--hgc-heading);
+}
+.hg-lead fieldset > legend .fieldset-legend,
+.hg-lead fieldset > legend span {
+  font-size: inherit;
+  font-weight: inherit;
+}
+.hg-lead .webform-options-display-side-by-side,
+.hg-lead .webform-options-display-two-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hg-lead .webform-options-display-two-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  columns: auto;
+}
+.hg-lead .js-form-type-radio,
+.hg-lead .js-form-type-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1.5px solid var(--hgc-line);
+  border-radius: var(--hgc-field-radius);
+  background: #fff;
+  cursor: pointer;
+}
+.hg-lead fieldset .js-form-type-radio,
+.hg-lead fieldset .js-form-type-checkbox {
+  display: inline-flex;
+}
+.hg-lead .webform-options-display-two-columns .js-form-type-checkbox {
+  display: flex;
+}
+.hg-lead .js-form-type-radio:has(input:checked),
+.hg-lead .js-form-type-checkbox:has(input:checked) {
+  border-color: var(--hgc-primary);
+  background: var(--hgc-tint);
+}
+.hg-lead .js-form-type-radio label,
+.hg-lead .js-form-type-checkbox label {
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+.hg-lead input[type="radio"],
+.hg-lead input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--hgc-primary);
+}
+/* Single consent / opt-in checkboxes: plain text, aligned to the top. */
+.hg-lead .hg-contact__form > .js-form-type-checkbox {
+  align-items: flex-start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.hg-lead .hg-contact__form > .js-form-type-checkbox input {
+  margin-top: 2px;
+}
+.hg-lead .hg-contact__form > .js-form-type-checkbox label {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--hgc-text);
+}
+
+/* Math captcha. */
+.hg-lead .captcha {
+  padding: 0;
+  border: 0;
+}
+.hg-lead .captcha .fieldset-description,
+.hg-lead .captcha .description {
+  font-size: 13px;
+  color: var(--hgc-text);
+}
+.hg-lead .captcha input.form-text {
+  max-width: 160px;
+}
+
+@media (max-width: 575px) {
+  .hg-lead .webform-options-display-two-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The theme styles radios and checkboxes as custom squares; use the native
+   controls (tinted with the brand colour) on the lead forms. */
+.hg-lead input[type="radio"],
+.hg-lead input[type="checkbox"] {
+  -webkit-appearance: auto;
+  appearance: auto;
+  position: static;
+  opacity: 1;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.hg-lead input[type="radio"]::before,
+.hg-lead input[type="radio"]::after,
+.hg-lead input[type="checkbox"]::before,
+.hg-lead input[type="checkbox"]::after {
+  content: none;
+  display: none;
+}
+
+/* Privacy notice above the submit button (the theme's actions template has
+   no wrapper, so order the form's children). The "CAPTCHA" fieldset title
+   repeats the question label below it. */
+.hg-lead .hg-contact__form {
+  display: flex;
+  flex-direction: column;
+}
+.hg-lead .hg-contact__form > .form-privacy-notice {
+  order: 1;
+}
+.hg-lead .hg-contact__form > .webform-button--submit,
+.hg-lead .hg-contact__form > .form-actions {
+  order: 2;
+  width: 100%;
+}
+.hg-lead .captcha > legend {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+}
+.hg-lead .js-form-type-radio input[type="radio"],
+.hg-lead .js-form-type-checkbox input[type="checkbox"] {
+  align-self: center;
+  margin: 0 !important;
+  top: auto;
+  transform: none;
+}
+.hg-lead .hg-contact__form > .js-form-type-checkbox input[type="checkbox"] {
+  align-self: flex-start;
+  margin-top: 3px !important;
+}

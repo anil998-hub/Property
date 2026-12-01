@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * "Post your requirement" webform page (/buyer-requirement). Layout: hg-lead-form.html.twig.
+ */
+#}
+{% include '@property/form/hg-lead-form.html.twig' with {
+  eyebrow: 'Looking for a property?',
+  heading: 'Tell us what you need',
+  lead: 'Share your budget and preferred area, and we will shortlist plots, flats and villas in Bhiwadi, Tapukara and Dharuhera that match.',
+  form_title: 'Your requirement',
+  steps: [
+    { title: 'Tell us what you need', text: 'Budget, area, type of property and timeline.' },
+    { title: 'Shortlist', text: 'We call you within 24 hours with matching options, photos and prices.' },
+    { title: 'Site visits', text: 'We take you to the properties you like.' },
+    { title: 'Documents and registration', text: 'We guide you through the paperwork until the property is yours.' },
+  ],
+} %}

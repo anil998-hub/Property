@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * "List your property" webform page (/list-your-property). Layout: hg-lead-form.html.twig.
+ */
+#}
+{% include '@property/form/hg-lead-form.html.twig' with {
+  eyebrow: 'For owners, builders and agents',
+  heading: 'List your property with us',
+  lead: 'Selling or renting out a plot, flat or villa in Bhiwadi, Tapukara or Dharuhera? Send us the details and we will call you to take it forward.',
+  form_title: 'Property details',
+  steps: [
+    { title: 'Send the details', text: 'Fill in this form. It takes about two minutes.' },
+    { title: 'We call you', text: 'Within 24 hours, to check the details and answer your questions.' },
+    { title: 'Photos and listing', text: 'We take photos or collect them from you, and list the property only after you approve it.' },
+    { title: 'Genuine buyers', text: 'We share enquiries with you and arrange site visits.' },
+  ],
+} %}

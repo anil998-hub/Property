@@ -15,19 +15,36 @@ use Drupal\Core\EventSubscriber\MainContentViewSubscriber;
 use Drupal\webform\WebformSubmissionInterface;
 
 /**
- * Webforms that count as leads.
+ * Tracked webforms and the GA4 event each one sends.
+ *
+ * Buyer enquiries are "generate_lead" (the conversion for ads). An owner or
+ * agent listing a property is supply, not a buyer lead, so it gets its own
+ * event and does not inflate lead counts or steer ad bidding.
  */
-function hg_leads_webform_ids(): array {
-  return ['contact_us', 'property_contact_form', 'contact'];
+function hg_leads_webform_events(): array {
+  return [
+    'contact_us' => 'generate_lead',
+    'property_contact_form' => 'generate_lead',
+    'contact' => 'generate_lead',
+    'buyer_requirement' => 'generate_lead',
+    'list_property' => 'submit_listing',
+  ];
 }
 
 /**
  * Implements hook_webform_submission_insert().
  */
 function hg_leads_webform_submission_insert(WebformSubmissionInterface $submission) {
-  if ($submission->isDraft() || !in_array($submission->getWebform()->id(), hg_leads_webform_ids(), TRUE)) {
+  $webform_id = $submission->getWebform()->id();
+  $events = hg_leads_webform_events();
+  if ($submission->isDraft() || !isset($events[$webform_id])) {
     return;
   }
+  // google_tag's "custom" event plugin sends any name and parameters.
+  $contexts = [
+    'name' => $events[$webform_id],
+    'data' => ['currency' => 'INR', 'form_id' => $webform_id],
+  ];
   try {
     $collector = \Drupal::service('google_tag.event_collector');
     $request = \Drupal::request();
@@ -35,15 +52,15 @@ function hg_leads_webform_submission_insert(WebformSubmissionInterface $submissi
     // the AJAX response. Normal submissions redirect, so keep the event in the
     // session until the next page is rendered.
     if ($request->query->get(MainContentViewSubscriber::WRAPPER_FORMAT) === 'drupal_ajax' || $request->request->has('_drupal_ajax')) {
-      $collector->addEvent('generate_lead', ['currency' => 'INR']);
+      $collector->addEvent('custom', $contexts);
     }
     else {
-      $collector->addDelayedEvent('generate_lead', ['currency' => 'INR']);
+      $collector->addDelayedEvent('custom', $contexts);
     }
   }
   catch (\Throwable $e) {
     // Never block an enquiry because of analytics.
-    \Drupal::logger('hg_leads')->warning('generate_lead not queued: @m', ['@m' => $e->getMessage()]);
+    \Drupal::logger('hg_leads')->warning('@event not queued: @m', ['@event' => $events[$webform_id], '@m' => $e->getMessage()]);
   }
 }
 
@@ -59,4 +76,17 @@ function hg_leads_page_attachments(array &$attachments) {
   // when the visitor enquires on a later page.
   $attachments['#attached']['library'][] = 'hg_leads/attribution';
   $attachments['#attached']['library'][] = 'hg_leads/consent';
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * A page that prints one-off GA4 events (after a form submission) must never
+ * be cached: a cached copy would replay the event to every later visitor and
+ * count each of them as a lead. Runs after google_tag_page_attachments().
+ */
+function hg_leads_page_attachments_alter(array &$attachments) {
+  if (!empty($attachments['#attached']['drupalSettings']['gtag']['events'])) {
+    $attachments['#cache']['max-age'] = 0;
+  }
 }

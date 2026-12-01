@@ -1,0 +1,5 @@
+services:
+  hg_leads.dynamic_page_cache_request_policy.pending_google_tag_events:
+    class: Drupal\hg_leads\PageCache\PendingGoogleTagEvents
+    tags:
+      - { name: dynamic_page_cache_request_policy }
