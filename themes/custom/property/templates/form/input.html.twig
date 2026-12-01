@@ -106,16 +106,18 @@
 {% elseif id == 'edit-keys' %} 
 
 {# {% set classes = ['sib-form-block__button', 'sib-form-block__button-with-loader',' tf-btn', 'bg-color-primary' , 'w-full'] %} #}
-  {% set placeholder_text = 'Search  Property...' %}
+  {% set placeholder_text = 'Project or locality, e.g. Trehan' %}
     {% set input_type = 'text' %}
   {# {% set button_value = 'Subscribe' %} #}
   <fieldset>
+  {# Keep the typed keywords after searching (was always empty). #}
   <input type="{{ input_type }}" 
          class="{{ classes|join(' ') }}" 
          placeholder="{{ placeholder_text }}" 
+         aria-label="Keywords"
          id="{{ id }}" 
          name="{{ element['#name']|default('name') }}"
-         value="{{ button_value }}"
+         value="{{ element['#value'] }}"
          {% if element['#required'] %}required{% endif %} /></fieldset>
 
 {% else %}

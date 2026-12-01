@@ -1,0 +1,20 @@
+uuid: 0dda8a1b-bbbe-416e-a346-3f31d7fcc88e
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_price_from
+field_name: field_price_from
+entity_type: node
+type: integer
+settings:
+  unsigned: true
+  size: big
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

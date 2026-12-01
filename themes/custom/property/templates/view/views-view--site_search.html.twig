@@ -39,57 +39,30 @@
     dom_id ? 'js-view-dom-id-' ~ dom_id,
   ]
 %}
-<div{{ attributes.addClass(classes) }}>
-  {{ title_prefix }}
-  {% if title %}
-    {{ title }}
-  {% endif %}
-  {{ title_suffix }}
-  {% if header %}
-    <div class="view-header">
-      {{ header }}
+{#
+  Property search results (/site-search): heading, all filters (the same
+  exposed form the home banner uses, printed here via Twig Tweak because
+  the results page has no banner), result count, cards, pager.
+  Styles: css/custom.css (.hg-search).
+#}
+<div{{ attributes.addClass(classes).addClass('hg-search') }}>
+  <section class="tf-spacing-1">
+    <div class="tf-container">
+      <h1 class="hg-search__title">Property for sale in Bhiwadi, Tapukara and Dharuhera</h1>
+      <div class="hg-search__filters">
+        {{ drupal_block('views_exposed_filter_block:site_search-page_1', wrapper=false) }}
+      </div>
+      {% if header %}
+        <div class="hg-search__count text-1">{{ header }}</div>
+      {% endif %}
+      {% if rows %}
+        {{ rows }}
+      {% elseif empty %}
+        {{ empty }}
+      {% endif %}
+      {% if pager %}
+        <div class="hg-search__pager">{{ pager }}</div>
+      {% endif %}
     </div>
-  {% endif %}
-  {% if exposed %}
-    <div class="view-filters">
-      {{ exposed }}
-    </div>
-  {% endif %}
-  {% if attachment_before %}
-    <div class="attachment attachment-before">
-      {{ attachment_before }}
-    </div>
-  {% endif %}
-
-  {% if rows %}
-    <div class="view-content">
-      {{ rows }}
-    </div>
-  {% elseif empty %}
-    <div class="view-empty">
-      {{ empty }}
-    </div>
-  {% endif %}
-
-  {% if pager %}
-    {{ pager }}
-  {% endif %}
-  {% if attachment_after %}
-    <div class="attachment attachment-after">
-      {{ attachment_after }}
-    </div>
-  {% endif %}
-  {% if more %}
-    {{ more }}
-  {% endif %}
-  {% if footer %}
-    <div class="view-footer">
-      {{ footer }}
-    </div>
-  {% endif %}
-  {% if feed_icons %}
-    <div class="feed-icons">
-      {{ feed_icons }}
-    </div>
-  {% endif %}
+  </section>
 </div>

@@ -1,0 +1,23 @@
+uuid: 13589efe-a150-4083-83fb-270b948f1943
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_price_from
+    - node.type.luxury_listings
+id: node.luxury_listings.field_price_from
+field_name: field_price_from
+entity_type: node
+bundle: luxury_listings
+label: 'Starting price (₹)'
+description: 'Lowest total price in rupees, digits only (26 lakh = 2600000, 1.2 crore = 12000000). For plots: price per sq yard × smallest plot size. Used by the Budget filter in property search; listings without it only show when no budget is chosen.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 0
+  max: null
+  prefix: ₹
+  suffix: ''
+field_type: integer

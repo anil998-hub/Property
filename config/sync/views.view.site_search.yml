@@ -5,6 +5,7 @@ dependencies:
   config:
     - core.entity_view_mode.node.full
     - node.type.luxury_listings
+    - taxonomy.vocabulary.city
     - taxonomy.vocabulary.property
   module:
     - node
@@ -25,7 +26,7 @@ display:
     display_plugin: default
     position: 0
     display_options:
-      title: 'Site Search'
+      title: 'Search property'
       fields:
         title:
           id: title
@@ -75,16 +76,18 @@ display:
           separator: ', '
           field_api_classes: false
       pager:
-        type: mini
+        type: full
         options:
           offset: 0
           pagination_heading_level: h4
-          items_per_page: 10
+          items_per_page: 12
           total_pages: null
           id: 0
           tags:
-            next: ››
-            previous: ‹‹
+            next: 'Next ›'
+            previous: '‹ Previous'
+            first: '« First'
+            last: 'Last »'
           expose:
             items_per_page: false
             items_per_page_label: 'Items per page'
@@ -93,6 +96,7 @@ display:
             items_per_page_options_all_label: '- All -'
             offset: false
             offset_label: Offset
+          quantity: 9
       exposed_form:
         type: basic
         options:
@@ -110,7 +114,18 @@ display:
       cache:
         type: tag
         options: {  }
-      empty: {  }
+      empty:
+        area_text_custom:
+          id: area_text_custom
+          table: views
+          field: area_text_custom
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: text_custom
+          empty: true
+          content: '<div class="hg-search__empty"><h2>No property matches your search yet</h2><p>Try removing a filter, or tell us what you are looking for and we will call you with matching options, including properties not listed on the site.</p><p><a class="tf-btn bg-color-primary" href="/buyer-requirement">Post your requirement</a> <a class="tf-btn style-border" href="/site-search">Show all properties</a></p></div>'
+          tokenize: false
       sorts:
         created:
           id: created
@@ -150,6 +165,92 @@ display:
           plugin_id: bundle
           value:
             luxury_listings: luxury_listings
+        keys:
+          id: keys
+          table: node_search_index
+          field: keys
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: search_keywords
+          operator: optional
+          value: ''
+          group: 1
+          exposed: true
+          expose:
+            operator_id: keys_op
+            label: Keywords
+            description: ''
+            use_operator: false
+            operator: keys_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: keys
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+              anonymous: '0'
+              content_editor: '0'
+              administrator: '0'
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+        field_city_target_id:
+          id: field_city_target_id
+          table: node__field_city
+          field: field_city_target_id
+          relationship: none
+          group_type: group
+          admin_label: City
+          plugin_id: taxonomy_index_tid
+          operator: or
+          value: {  }
+          group: 1
+          exposed: true
+          expose:
+            operator_id: city_op
+            label: City
+            description: ''
+            use_operator: false
+            operator: city_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: city
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            reduce: false
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          reduce_duplicates: false
+          vid: city
+          type: select
+          hierarchy: false
+          limit: true
+          error_message: false
         tid:
           id: tid
           table: taxonomy_index
@@ -164,7 +265,7 @@ display:
           exposed: true
           expose:
             operator_id: tid_op
-            label: ''
+            label: Type
             description: ''
             use_operator: false
             operator: tid_op
@@ -198,47 +299,134 @@ display:
           hierarchy: false
           limit: true
           error_message: true
-        keys:
-          id: keys
-          table: node_search_index
-          field: keys
+        field_beds_value:
+          id: field_beds_value
+          table: node__field_beds
+          field: field_beds_value
           relationship: none
           group_type: group
-          admin_label: ''
-          plugin_id: search_keywords
-          operator: optional
+          admin_label: BHK
+          plugin_id: string
+          operator: '='
           value: ''
           group: 1
           exposed: true
           expose:
-            operator_id: keys_op
-            label: ''
+            operator_id: bhk_op
+            label: BHK
             description: ''
             use_operator: false
-            operator: keys_op
+            operator: bhk_op
             operator_limit_selection: false
             operator_list: {  }
-            identifier: keys
+            identifier: bhk
             required: false
             remember: false
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
-              content_editor: '0'
-              administrator: '0'
-          is_grouped: false
+            reduce: false
+          is_grouped: true
           group_info:
-            label: ''
+            label: BHK
             description: ''
-            identifier: ''
+            identifier: bhk
             optional: true
             widget: select
             multiple: false
             remember: false
             default_group: All
             default_group_multiple: {  }
-            group_items: {  }
+            group_items:
+              1:
+                title: '1 BHK'
+                operator: '='
+                value: '1'
+              2:
+                title: '2 BHK'
+                operator: '='
+                value: '2'
+              3:
+                title: '3 BHK'
+                operator: '='
+                value: '3'
+              4:
+                title: '4+ BHK'
+                operator: regular_expression
+                value: '^([4-9]|[1-9][0-9]+)$'
+        field_price_from_value:
+          id: field_price_from_value
+          table: node__field_price_from
+          field: field_price_from_value
+          relationship: none
+          group_type: group
+          admin_label: Budget
+          plugin_id: numeric
+          operator: '='
+          value:
+            min: ''
+            max: ''
+            value: ''
+          group: 1
+          exposed: true
+          expose:
+            operator_id: budget_op
+            label: Budget
+            description: ''
+            use_operator: false
+            operator: budget_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: budget
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            min_placeholder: ''
+            max_placeholder: ''
+            placeholder: ''
+            reduce: false
+          is_grouped: true
+          group_info:
+            label: Budget
+            description: ''
+            identifier: budget
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items:
+              1:
+                title: 'Under ₹25 lakh'
+                operator: '<'
+                value:
+                  min: ''
+                  max: ''
+                  value: '2500000'
+              2:
+                title: '₹25–50 lakh'
+                operator: between
+                value:
+                  min: '2500000'
+                  max: '4999999'
+                  value: ''
+              3:
+                title: '₹50 lakh – 1 crore'
+                operator: between
+                value:
+                  min: '5000000'
+                  max: '9999999'
+                  value: ''
+              4:
+                title: 'Above ₹1 crore'
+                operator: '>='
+                value:
+                  min: ''
+                  max: ''
+                  value: '10000000'
       style:
         type: default
       row:
@@ -255,7 +443,17 @@ display:
           replica: false
           query_tags: {  }
       relationships: {  }
-      header: {  }
+      header:
+        result:
+          id: result
+          table: views
+          field: result
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: result
+          empty: false
+          content: 'Showing @start–@end of @total'
       footer: {  }
       display_extenders: {  }
     cache_metadata:
@@ -275,7 +473,11 @@ display:
     position: 1
     display_options:
       exposed_block: true
-      display_extenders: {  }
+      display_extenders:
+        metatag_display_extender:
+          metatags:
+            robots: 'noindex, follow'
+            title: 'Search property in Bhiwadi, Tapukara and Dharuhera | [site:name]'
       path: site-search
     cache_metadata:
       max-age: -1

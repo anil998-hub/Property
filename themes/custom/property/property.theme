@@ -546,6 +546,29 @@ function property_form_alter(&$form, FormStateInterface $form_state, $form_id){
     ];
   }
 
+  // Property search (view site_search): readable "any" options and labels.
+  // The home banner shows a short version (keywords, city, type); the
+  // results page (/site-search) shows every filter. Styles: css/custom.css.
+  if ($form_id === 'views_exposed_form' && ($form['#id'] ?? '') === 'views-exposed-form-site-search-page-1') {
+    $any = ['city' => t('Any city'), 'filter' => t('Any type'), 'bhk' => t('Any BHK'), 'budget' => t('Any budget')];
+    foreach ($any as $key => $label) {
+      if (isset($form[$key]['#options']['All'])) {
+        $form[$key]['#options']['All'] = $label;
+      }
+    }
+    $banner = \Drupal::service('path.matcher')->isFrontPage();
+    if ($banner) {
+      $form['bhk']['#access'] = FALSE;
+      $form['budget']['#access'] = FALSE;
+    }
+    // The theme's input template sets these by element ID on the home page
+    // only; on /site-search the IDs get a "--2" suffix.
+    $form['keys']['#attributes']['placeholder'] = t('Project or locality, e.g. Trehan');
+    $form['actions']['submit']['#value'] = t('Search');
+    $form['#attributes']['class'][] = $banner ? 'hg-search-form hg-search-form--banner' : 'hg-search-form hg-search-form--full';
+    $form['#cache']['contexts'][] = 'url.path.is_front';
+  }
+
   if ($form_id == 'user_register_form') {
     $form['actions']['submit']['#value'] = t('Sign Up');
     $form['account']['name']['#attributes']['class'][] = 'form-control';

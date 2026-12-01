@@ -18,6 +18,7 @@ dependencies:
     - field.field.node.luxury_listings.field_metatag
     - field.field.node.luxury_listings.field_money
     - field.field.node.luxury_listings.field_possession
+    - field.field.node.luxury_listings.field_price_from
     - field.field.node.luxury_listings.field_price_per_unit
     - field.field.node.luxury_listings.field_properties
     - field.field.node.luxury_listings.field_property_details
@@ -218,6 +219,7 @@ content:
 hidden:
   field_locality: true
   field_possession: true
+  field_price_from: true
   field_price_per_unit: true
   field_rera_number: true
   field_vendor: true

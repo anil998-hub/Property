@@ -18,6 +18,7 @@ dependencies:
     - field.field.node.luxury_listings.field_metatag
     - field.field.node.luxury_listings.field_money
     - field.field.node.luxury_listings.field_possession
+    - field.field.node.luxury_listings.field_price_from
     - field.field.node.luxury_listings.field_price_per_unit
     - field.field.node.luxury_listings.field_properties
     - field.field.node.luxury_listings.field_property_details
@@ -177,6 +178,13 @@ content:
     settings:
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  field_price_from:
+    type: number
+    weight: 16
+    region: content
+    settings:
+      placeholder: '2600000'
     third_party_settings: {  }
   field_price_per_unit:
     type: string_textfield
