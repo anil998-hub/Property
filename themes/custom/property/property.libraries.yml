@@ -61,3 +61,13 @@ contact-page:
       css/contact.css: {}
   dependencies:
     - property/global-styling
+
+# Landing pages: listing cards, enquiry panel, mobile action bar
+# (templates/layout/hg-landing.html.twig). Reuses the contact form styles.
+landing:
+  version: 1.x
+  css:
+    theme:
+      css/landing.css: {}
+  dependencies:
+    - property/contact-page

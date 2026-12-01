@@ -5,6 +5,8 @@ dependencies:
   config:
     - core.entity_view_mode.node.teaser
     - field.field.node.page.body
+    - field.field.node.page.field_landing_enquiry
+    - field.field.node.page.field_landing_listings
     - field.field.node.page.field_metatag
     - field.field.node.page.field_real_time_seo
     - node.type.page
@@ -30,6 +32,8 @@ content:
     weight: 101
     region: content
 hidden:
+  field_landing_enquiry: true
+  field_landing_listings: true
   field_metatag: true
   field_real_time_seo: true
   langcode: true

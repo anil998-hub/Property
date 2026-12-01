@@ -418,6 +418,10 @@ function property_preprocess_node(&$variables) {
   $variables['property_is_front'] = \Drupal::service('path.matcher')->isFrontPage();
   $variables['#cache']['contexts'][] = 'url.path.is_front';
 
+  // Landing pages (basic pages with "Show enquiry panel"): listing cards,
+  // enquiry form and mobile Call / WhatsApp / Enquire bar.
+  property_landing_preprocess($variables);
+
   if ($node->getType() == 'luxury_listings') {
     $variables['contact_form'] = [
       '#type' => 'webform',
@@ -816,4 +820,66 @@ function property_get_related_properties($node, $limit = 6) {
   }
   
   return $prepared_nodes;
+}
+
+/**
+ * Builds the landing panel for basic pages with "Show enquiry panel" on.
+ *
+ * Sets $variables['landing'] for templates/layout/hg-landing.html.twig:
+ * - cards: the selected, published listings (title, url, image, price, size,
+ *   city, beds), in the order chosen by the editor.
+ * - form: the listing enquiry webform (property_contact_form), tagged with
+ *   this page's title so the email says which page the lead came from.
+ * - whatsapp: WhatsApp link with a message naming the page.
+ */
+function property_landing_preprocess(array &$variables): void {
+  $node = $variables['node'];
+  if ($node->bundle() !== 'page' || ($variables['view_mode'] ?? '') !== 'full'
+    || !$node->hasField('field_landing_enquiry') || !$node->get('field_landing_enquiry')->value) {
+    return;
+  }
+
+  $cards = [];
+  $cache_tags = [];
+  foreach ($node->get('field_landing_listings')->referencedEntities() as $listing) {
+    if (!$listing->isPublished() || !$listing->access('view')) {
+      continue;
+    }
+    $cache_tags = array_merge($cache_tags, $listing->getCacheTags());
+    $image = NULL;
+    if (!$listing->get('field_image')->isEmpty() && ($file = $listing->get('field_image')->entity)) {
+      $style = \Drupal\image\Entity\ImageStyle::load('property_card');
+      $image = [
+        'url' => $style ? $style->buildUrl($file->getFileUri()) : \Drupal::service('file_url_generator')->generateString($file->getFileUri()),
+        'alt' => $listing->get('field_image')->alt ?: $listing->label(),
+      ];
+    }
+    $text = static fn(string $field) => $listing->hasField($field) && !$listing->get($field)->isEmpty()
+      ? trim(strip_tags((string) $listing->get($field)->value)) : '';
+    $cards[] = [
+      'title' => $listing->label(),
+      'url' => $listing->toUrl()->toString(),
+      'image' => $image,
+      'price' => $text('field_money'),
+      'size' => $text('field_sqft'),
+      'beds' => $text('field_beds'),
+      'city' => $listing->get('field_city')->entity ? $listing->get('field_city')->entity->label() : '',
+      'type' => $listing->get('field_properties')->entity ? $listing->get('field_properties')->entity->label() : '',
+    ];
+  }
+
+  $variables['landing'] = [
+    'cards' => $cards,
+    'form' => [
+      '#type' => 'webform',
+      '#webform' => 'property_contact_form',
+      '#default_data' => [
+        'property_id' => $node->id(),
+        'property_title' => $node->label(),
+      ],
+    ],
+    'whatsapp' => 'https://wa.me/919983605466?text=' . rawurlencode('Hi, I am interested in ' . $node->label() . '. Please share details.'),
+  ];
+  $variables['#attached']['library'][] = 'property/landing';
+  $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $cache_tags, ['node_list:luxury_listings']);
 }

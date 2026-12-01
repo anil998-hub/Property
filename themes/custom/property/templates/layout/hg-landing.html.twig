@@ -1,0 +1,76 @@
+{#
+/**
+ * @file
+ * Landing panel under a basic page's text ("Show enquiry panel" on the page).
+ * Variables from property_landing_preprocess(): landing.cards, landing.form,
+ * landing.whatsapp; label is the page title.
+ *
+ * Sections: available listings (cards), enquiry form with call / WhatsApp,
+ * and a fixed Call / WhatsApp / Enquire bar on phones. Styles: css/landing.css.
+ */
+#}
+{% if landing.cards %}
+  <section class="hg-landing__listings tf-spacing-1" aria-labelledby="hg-landing-listings-title">
+    <div class="tf-container">
+      <div class="heading-section text-center">
+        <h2 id="hg-landing-listings-title" class="title">Available now</h2>
+        <p class="text-1">{{ landing.cards|length }} {{ landing.cards|length == 1 ? 'property' : 'properties' }} we can show you. Call or send an enquiry for the latest price list and a site visit.</p>
+      </div>
+      <div class="hg-landing__grid">
+        {% for card in landing.cards %}
+          <div class="box-house hover-img hg-landing__card">
+            <div class="image-wrap">
+              <a href="{{ card.url }}">
+                {% if card.image %}
+                  <img src="{{ card.image.url }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async" width="600" height="400">
+                {% endif %}
+              </a>
+              <ul class="box-tag flex gap-8">
+                <li class="flat-tag text-4 bg-3 fw-6 text_white">For Sale</li>
+                {% if card.type %}<li class="flat-tag text-4 bg-main fw-6 text_white">{{ card.type }}</li>{% endif %}
+              </ul>
+            </div>
+            <div class="content">
+              <h3 class="title h5"><a href="{{ card.url }}">{{ card.title }}</a></h3>
+              {% if card.city %}
+                <p class="location text-1 line-clamp-1"><i class="icon-location" aria-hidden="true"></i> {{ card.city }}</p>
+              {% endif %}
+              <ul class="meta-list flex">
+                {% if card.beds %}<li class="text-1 flex"><span>{{ card.beds }}</span> BHK</li>{% endif %}
+                {% if card.size %}<li class="text-1 flex"><span>{{ card.size }}</span></li>{% endif %}
+              </ul>
+              <div class="bot flex justify-between items-center">
+                <p class="price h5">{{ card.price }}</p>
+                <a class="tf-btn style-border pd-4" href="{{ card.url }}">Details</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+<section id="enquire" class="hg-landing__enquiry hg-contact" aria-labelledby="hg-landing-enquiry-title">
+  <div class="tf-container">
+    <div class="hg-landing__enquiry-inner">
+      <div class="hg-landing__enquiry-intro">
+        <h2 id="hg-landing-enquiry-title" class="hg-contact__title">Get prices and book a site visit</h2>
+        <p class="hg-contact__lead">Tell us your budget and we will call you back with matching options, the latest price list and visit timings.</p>
+        <div class="hg-landing__quick">
+          <a class="tf-btn bg-color-primary" href="tel:+919983605466"><i class="fa-solid fa-phone" aria-hidden="true"></i> Call +91 99836 05466</a>
+          <a class="tf-btn style-border" href="{{ landing.whatsapp }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp us</a>
+        </div>
+      </div>
+      <div class="hg-contact__card hg-landing__form">
+        {{ landing.form }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<nav class="hg-landing-bar" aria-label="{{ 'Contact options'|t }}">
+  <a href="tel:+919983605466"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Call</span></a>
+  <a href="{{ landing.whatsapp }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
+  <a href="#enquire" class="hg-landing-bar__primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Enquire</span></a>
+</nav>

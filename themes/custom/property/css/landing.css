@@ -1,0 +1,156 @@
+/* Landing panel (templates/layout/hg-landing.html.twig): listing cards,
+   enquiry section and the mobile action bar. Form fields use contact.css. */
+
+.hg-landing__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+.hg-landing__card .image-wrap img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  display: block;
+}
+.hg-landing__card .title a {
+  color: inherit;
+}
+.hg-landing__card .price {
+  margin: 0;
+  color: var(--Primary, #f1913d);
+}
+@media (max-width: 991px) {
+  .hg-landing__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575px) {
+  .hg-landing__grid { grid-template-columns: 1fr; gap: 16px; }
+  .hg-landing__card .image-wrap img { height: 200px; }
+}
+
+/* Enquiry section */
+.hg-landing__enquiry {
+  scroll-margin-top: 90px;
+  padding: 64px 0;
+}
+.hg-landing__enquiry-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 40px;
+  align-items: start;
+}
+.hg-landing__enquiry .hg-contact__title {
+  text-align: left;
+  font-size: 34px;
+  line-height: 1.25;
+}
+.hg-landing__enquiry .hg-contact__lead {
+  text-align: left;
+  margin: 12px 0 24px;
+}
+.hg-landing__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hg-landing__quick .tf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* The listing enquiry form, styled like the contact form. */
+.hg-landing__form form > .form-item,
+.hg-landing__form form > .captcha,
+.hg-landing__form form > .form-privacy-notice {
+  margin: 0 0 18px;
+}
+.hg-landing__form form {
+  display: flex;
+  flex-direction: column;
+}
+.hg-landing__form form > .form-privacy-notice { order: 1; }
+.hg-landing__form form > .webform-button--submit,
+.hg-landing__form form > .form-actions { order: 2; width: 100%; }
+.hg-landing__form .captcha > legend {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+}
+.hg-landing__form .captcha input.form-text { max-width: 160px; }
+@media (max-width: 991px) {
+  .hg-landing__enquiry-inner { grid-template-columns: 1fr; gap: 24px; }
+  .hg-landing__enquiry .hg-contact__title { font-size: 28px; }
+}
+
+/* Mobile action bar: replaces the floating WhatsApp / call circles on
+   landing pages so they do not cover the form. */
+.hg-landing-bar { display: none; }
+@media (max-width: 767px) {
+  .hg-landing-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    background: #fff;
+    border-top: 1px solid var(--Line, #ececec);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, .08);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .hg-landing-bar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 58px;
+    color: var(--Heading, #2c2e33);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .hg-landing-bar a i { font-size: 18px; }
+  .hg-landing-bar a .fa-whatsapp { color: #25d366; }
+  .hg-landing-bar .hg-landing-bar__primary {
+    background: var(--Primary, #f1913d);
+    color: #fff;
+  }
+  body:has(.hg-landing-bar) .contact-float-right { display: none; }
+  body:has(.hg-landing-bar) { padding-bottom: 58px; }
+  /* Keep the cookie banner above the bar. */
+  body:has(.hg-landing-bar) .hg-consent { bottom: 70px; }
+}
+
+/* contact.css shows the form card first on phones (contact page); here the
+   heading and call buttons come first. */
+.hg-landing__enquiry .hg-landing__form {
+  order: 0;
+}
+.hg-landing__quick .tf-btn {
+  white-space: normal;
+}
+@media (max-width: 575px) {
+  .hg-landing__quick .tf-btn { flex: 1 1 100%; justify-content: center; }
+}
+
+/* The listing enquiry form has its own card style on property pages; inside
+   the landing card it would be a box in a box. */
+.hg-landing__form form.webform-submission-form {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  background: transparent;
+}
+/* Theme buttons have a fixed width; let these fit their text. */
+.hg-landing__quick .tf-btn {
+  width: auto;
+  height: auto;
+  min-height: 50px;
+  padding: 12px 22px;
+  overflow: visible;
+}

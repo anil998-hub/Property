@@ -105,4 +105,9 @@
     {{ content }}
   </div>
 
+  {# Landing pages: listings, enquiry form, mobile action bar (property_landing_preprocess()). #}
+  {% if landing %}
+    {% include '@property/layout/hg-landing.html.twig' %}
+  {% endif %}
+
 </article>

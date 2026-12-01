@@ -1,6 +1,6 @@
 uuid: e169ae60-2989-4e41-9b80-10521acf26e5
 langcode: en-gb
-status: true
+status: false
 dependencies:
   config:
     - views.view.property_details

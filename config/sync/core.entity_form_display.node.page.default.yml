@@ -4,6 +4,8 @@ status: true
 dependencies:
   config:
     - field.field.node.page.body
+    - field.field.node.page.field_landing_enquiry
+    - field.field.node.page.field_landing_listings
     - field.field.node.page.field_metatag
     - field.field.node.page.field_real_time_seo
     - node.type.page
@@ -34,6 +36,23 @@ content:
     weight: 10
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_landing_enquiry:
+    type: boolean_checkbox
+    weight: 21
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  field_landing_listings:
+    type: entity_reference_autocomplete
+    weight: 22
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: 'Start typing a listing title'
     third_party_settings: {  }
   field_metatag:
     type: metatag_firehose
@@ -109,5 +128,10 @@ content:
       match_limit: 10
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  url_redirects:
+    weight: 50
+    region: content
+    settings: {  }
     third_party_settings: {  }
 hidden: {  }

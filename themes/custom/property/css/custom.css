@@ -1643,3 +1643,14 @@ a[href^="mailto:"] {
 @media (max-width: 420px) {
   h6 > a[href^="mailto:"] { font-size: 15px; }
 }
+
+/* Bulleted lists in page body text (the theme removes list markers). */
+ul.hg-list {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+ul.hg-list li {
+  display: list-item;
+  list-style: disc;
+  margin-bottom: 6px;
+}

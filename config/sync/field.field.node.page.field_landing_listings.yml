@@ -1,0 +1,28 @@
+uuid: 6297d1e2-1e06-4a03-bd7a-52521224bcc8
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_landing_listings
+    - node.type.luxury_listings
+    - node.type.page
+id: node.page.field_landing_listings
+field_name: field_landing_listings
+entity_type: node
+bundle: page
+label: 'Listings to show'
+description: 'Properties shown as cards on this page, in this order. Only published listings appear.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      luxury_listings: luxury_listings
+    sort:
+      field: title
+      direction: ASC
+    auto_create: false
+field_type: entity_reference

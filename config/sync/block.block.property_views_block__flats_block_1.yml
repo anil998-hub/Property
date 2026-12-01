@@ -1,6 +1,6 @@
 uuid: a11db2f6-f507-49fd-8bea-09d75a22d2b6
 langcode: en-gb
-status: true
+status: false
 dependencies:
   config:
     - views.view.flats

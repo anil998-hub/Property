@@ -1,0 +1,21 @@
+uuid: 8b91ecdf-9101-4f5e-bd68-da672b762038
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_landing_enquiry
+    - node.type.page
+id: node.page.field_landing_enquiry
+field_name: field_landing_enquiry
+entity_type: node
+bundle: page
+label: 'Show enquiry panel'
+description: 'Adds the listings below, an enquiry form and (on phones) a Call / WhatsApp / Enquire bar. Use on pages that ads or searches send visitors to.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: 'Yes'
+  off_label: 'No'
+field_type: boolean
