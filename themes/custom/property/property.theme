@@ -281,6 +281,9 @@ function property_preprocess_views_view(array &$variables) {
       '#markup' => '<h1 class="visually-hidden">' . \Drupal\Component\Utility\Xss::filter((string) $title, []) . '</h1>',
     ];
   }
+  if ($view->id() === 'dream_apartment' && $view->current_display === 'page_1') {
+    property_city_page_preprocess($variables);
+  }
 
   if ($view->id() !== 'property') {
     return;
@@ -882,4 +885,141 @@ function property_landing_preprocess(array &$variables): void {
   ];
   $variables['#attached']['library'][] = 'property/landing';
   $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $cache_tags, ['node_list:luxury_listings']);
+}
+
+/**
+ * City pages (/property/city/{city}, view dream_apartment page_1): adds the
+ * city's guide text, a price summary from the listings shown, FAQ, map,
+ * related links and the enquiry form. Content comes from the city term
+ * (description, field_city_faq, field_city_map, field_city_links).
+ * Template: templates/view/views-view--dream_apartment.html.twig.
+ */
+function property_city_page_preprocess(array &$variables): void {
+  $view = $variables['view'];
+  $name = (string) ($view->args[0] ?? '');
+  $terms = $name === '' ? [] : \Drupal::entityTypeManager()->getStorage('taxonomy_term')
+    ->loadByProperties(['vid' => 'city', 'name' => $name]);
+  $term = reset($terms);
+  if (!$term || !$term->hasField('field_city_faq')) {
+    return;
+  }
+
+  $listings = [];
+  foreach ($view->result as $row) {
+    if (!empty($row->_entity)) {
+      $listings[] = $row->_entity;
+    }
+  }
+
+  $faq = [];
+  foreach ($term->get('field_city_faq') as $item) {
+    $parts = preg_split('/\R/', trim((string) $item->value), 2);
+    if (!empty($parts[0]) && !empty($parts[1])) {
+      $faq[] = ['question' => trim($parts[0]), 'answer' => trim($parts[1])];
+    }
+  }
+
+  $links = [];
+  foreach ($term->get('field_city_links') as $item) {
+    $links[] = ['url' => $item->getUrl()->toString(), 'title' => $item->title ?: $item->getUrl()->toString()];
+  }
+
+  $map = trim((string) $term->get('field_city_map')->value);
+  $city = $term->label();
+  $description = $term->get('description');
+
+  $variables['city_page'] = [
+    'name' => $city,
+    'title' => (string) $view->getTitle(),
+    'count' => count($listings),
+    'guide' => $description->isEmpty() ? NULL : [
+      '#type' => 'processed_text',
+      '#text' => $description->value,
+      '#format' => $description->format,
+    ],
+    'prices' => _property_city_price_ranges($listings),
+    'faq' => $faq,
+    'links' => $links,
+    'map' => $map === '' ? NULL : 'https://www.google.com/maps?q=' . rawurlencode($map) . '&output=embed',
+    'map_label' => $map,
+    'enquiry' => [
+      'form' => [
+        '#type' => 'webform',
+        '#webform' => 'property_contact_form',
+        '#default_data' => ['property_title' => 'Property in ' . $city],
+      ],
+      'whatsapp' => 'https://wa.me/919983605466?text=' . rawurlencode('Hi, I am looking for property in ' . $city . '. Please share options.'),
+    ],
+  ];
+  // The view header ("Latest Listings") and the hidden <h1> are replaced by
+  // the visible city heading in the template.
+  $variables['header'] = [];
+  $variables['title'] = [];
+  $variables['#attached']['library'][] = 'property/landing';
+  $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $term->getCacheTags(), ['node_list:luxury_listings']);
+}
+
+/**
+ * Price ranges by property type from the listings' free-text price field.
+ *
+ * Understands the formats in use: "26 Lacs", "40 Lpa", "69-72 LAC",
+ * "1.20 Cr." (total price) and "22k/square yard", "16K / Sq Yard" (plots,
+ * per square yard). Prices that cannot be read are left out.
+ *
+ * @return array
+ *   Rows of ['type', 'range', 'count'].
+ */
+function _property_city_price_ranges(array $listings): array {
+  $groups = [];
+  foreach ($listings as $listing) {
+    $raw = $listing->hasField('field_money') ? trim(strip_tags((string) $listing->get('field_money')->value)) : '';
+    $type = $listing->get('field_properties')->entity ? $listing->get('field_properties')->entity->label() : '';
+    if ($raw === '' || $type === '') {
+      continue;
+    }
+    preg_match_all('/\d+(?:\.\d+)?/', str_replace(',', '', $raw), $m);
+    $numbers = array_map('floatval', $m[0]);
+    if (!$numbers) {
+      continue;
+    }
+    if (preg_match('#k\s*/\s*s#i', $raw)) {
+      $key = $type . '|sqyd';
+      $values = array_map(static fn($n) => $n * 1000, $numbers);
+    }
+    elseif (preg_match('/\bcr/i', $raw)) {
+      $key = $type . '|total';
+      $values = array_map(static fn($n) => $n * 10000000, $numbers);
+    }
+    elseif (preg_match('/\d\s*-?\s*(l\b|lac|lakh|lpa)/i', $raw) || preg_match('/\b(lac|lacs|lakh|lpa)\b/i', $raw)) {
+      $key = $type . '|total';
+      $values = array_map(static fn($n) => $n * 100000, $numbers);
+    }
+    else {
+      continue;
+    }
+    $groups[$key]['values'] = array_merge($groups[$key]['values'] ?? [], $values);
+    $groups[$key]['count'] = ($groups[$key]['count'] ?? 0) + 1;
+  }
+
+  $money = static function (float $v): string {
+    if ($v >= 10000000) {
+      return '₹' . rtrim(rtrim(number_format($v / 10000000, 2), '0'), '.') . ' crore';
+    }
+    return '₹' . rtrim(rtrim(number_format($v / 100000, 2), '0'), '.') . ' lakh';
+  };
+  $rows = [];
+  foreach ($groups as $key => $g) {
+    [$type, $unit] = explode('|', $key);
+    $min = min($g['values']);
+    $max = max($g['values']);
+    if ($unit === 'sqyd') {
+      $range = '₹' . number_format($min) . ($max > $min ? ' – ₹' . number_format($max) : '') . ' per sq yard';
+    }
+    else {
+      $range = $money($min) . ($max > $min ? ' – ' . $money($max) : '');
+    }
+    $rows[] = ['type' => $type, 'range' => $range, 'count' => $g['count']];
+  }
+  usort($rows, static fn($a, $b) => strcmp($a['type'], $b['type']));
+  return $rows;
 }

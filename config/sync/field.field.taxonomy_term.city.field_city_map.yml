@@ -1,0 +1,19 @@
+uuid: bbb9b583-d8ec-4128-91f6-832c5a866b60
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_city_map
+    - taxonomy.vocabulary.city
+id: taxonomy_term.city.field_city_map
+field_name: field_city_map
+entity_type: taxonomy_term
+bundle: city
+label: 'Map location'
+description: 'What to search for on Google Maps, for example "Tapukara, Rajasthan". Leave empty to hide the map.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

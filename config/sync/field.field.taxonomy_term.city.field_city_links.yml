@@ -1,0 +1,23 @@
+uuid: ee310eb6-c43a-4033-99da-fe14e9aea0a4
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_city_links
+    - taxonomy.vocabulary.city
+  module:
+    - link
+id: taxonomy_term.city.field_city_links
+field_name: field_city_links
+entity_type: taxonomy_term
+bundle: city
+label: 'Related pages'
+description: 'Pages about this city, for example "Plots in Tapukara". Shown as links on the city page.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  title: 2
+  link_type: 1
+field_type: link

@@ -1,0 +1,19 @@
+uuid: 983e1181-56a3-4b48-993d-d81453af212d
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_city_faq
+    - taxonomy.vocabulary.city
+id: taxonomy_term.city.field_city_faq
+field_name: field_city_faq
+entity_type: taxonomy_term
+bundle: city
+label: FAQ
+description: 'One question per item. The first line is the question; the lines below it are the answer.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

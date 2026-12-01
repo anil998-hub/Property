@@ -1,0 +1,19 @@
+uuid: a8b9365f-20cd-4397-ace7-8685f3a5135c
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - taxonomy
+id: taxonomy_term.field_city_faq
+field_name: field_city_faq
+entity_type: taxonomy_term
+type: string_long
+settings:
+  case_sensitive: false
+module: core
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

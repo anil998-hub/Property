@@ -1654,3 +1654,8 @@ ul.hg-list li {
   list-style: disc;
   margin-bottom: 6px;
 }
+
+/* Listing page: "More property in {city}" link under the address. */
+.hg-city-up { margin: 4px 0 8px; }
+.hg-city-up a { color: var(--Primary, #f1913d); font-weight: 600; }
+.hg-city-up a:hover { text-decoration: underline; }

@@ -3,6 +3,9 @@ langcode: en-gb
 status: true
 dependencies:
   config:
+    - field.field.taxonomy_term.city.field_city_faq
+    - field.field.taxonomy_term.city.field_city_links
+    - field.field.taxonomy_term.city.field_city_map
     - field.field.taxonomy_term.city.field_icon
     - image.style.thumbnail
     - taxonomy.vocabulary.city
@@ -22,6 +25,30 @@ content:
     settings:
       rows: 5
       placeholder: ''
+    third_party_settings: {  }
+  field_city_faq:
+    type: string_textarea
+    weight: 11
+    region: content
+    settings:
+      rows: 4
+      placeholder: ''
+    third_party_settings: {  }
+  field_city_links:
+    type: link_default
+    weight: 13
+    region: content
+    settings:
+      placeholder_url: /plots-in-tapukara
+      placeholder_title: 'Plots in Tapukara'
+    third_party_settings: {  }
+  field_city_map:
+    type: string_textfield
+    weight: 12
+    region: content
+    settings:
+      size: 60
+      placeholder: 'Tapukara, Rajasthan'
     third_party_settings: {  }
   field_icon:
     type: image_image
@@ -49,6 +76,11 @@ content:
   path:
     type: path
     weight: 4
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
     region: content
     settings: {  }
     third_party_settings: {  }

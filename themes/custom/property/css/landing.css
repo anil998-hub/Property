@@ -154,3 +154,117 @@
   padding: 12px 22px;
   overflow: visible;
 }
+
+/* City pages (/property/city/{city}): views-view--dream_apartment.html.twig. */
+.hg-city__intro {
+  padding: 56px 0 0;
+  text-align: center;
+}
+.hg-city__title {
+  font-size: 40px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+.hg-city__lead {
+  max-width: 640px;
+  margin: 0 auto 20px;
+}
+.hg-city__cta,
+.hg-city__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.hg-city__cta .tf-btn {
+  width: auto;
+  height: auto;
+  min-height: 50px;
+  padding: 12px 22px;
+  gap: 8px;
+}
+.hg-city__links {
+  margin-top: 20px;
+  gap: 8px;
+}
+.hg-city__links a {
+  padding: 6px 14px;
+  border: 1px solid var(--Line, #ececec);
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--Heading, #2c2e33);
+}
+.hg-city__links a:hover { border-color: var(--Primary, #f1913d); color: var(--Primary, #f1913d); }
+.hg-city__listings { padding-top: 40px; }
+.hg-city__h2 { font-size: 30px; line-height: 1.25; margin: 0 0 16px; }
+.hg-city__h3 { font-size: 20px; margin: 0 0 12px; }
+.hg-city__about-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+.hg-city__aside { display: grid; gap: 24px; }
+.hg-city__prices {
+  border: 1px solid var(--Line, #ececec);
+  border-radius: 16px;
+  padding: 20px;
+}
+.hg-city__prices table { width: 100%; border-collapse: collapse; }
+.hg-city__prices th,
+.hg-city__prices td {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--Line, #ececec);
+  text-align: left;
+  vertical-align: top;
+  font-size: 15px;
+}
+.hg-city__prices td { text-align: right; font-weight: 600; color: var(--Heading, #2c2e33); }
+.hg-city__prices thead th { font-size: 13px; color: var(--Text, #5c5e61); font-weight: 600; }
+.hg-city__prices thead th:last-child { text-align: right; }
+.hg-city__prices tbody th span { color: var(--Text, #5c5e61); font-weight: 400; }
+.hg-city__note { font-size: 13px; line-height: 1.5; margin: 12px 0 0; }
+.hg-city__map iframe {
+  display: block;
+  width: 100%;
+  height: 320px;
+  border: 0;
+  border-radius: 16px;
+}
+.hg-city__faq { padding: 0 0 24px; }
+.hg-city__faq .tf-container { max-width: min(880px, 100%); }
+.hg-city__faq-item {
+  border-bottom: 1px solid var(--Line, #ececec);
+  padding: 16px 0;
+}
+.hg-city__faq-item summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--Heading, #2c2e33);
+  list-style-position: outside;
+}
+.hg-city__faq-item p { margin: 10px 0 0; }
+@media (max-width: 991px) {
+  .hg-city__about-inner { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 575px) {
+  .hg-city__intro { padding-top: 32px; }
+  .hg-city__title { font-size: 28px; }
+  .hg-city__h2 { font-size: 24px; }
+  .hg-city__cta .tf-btn { flex: 1 1 100%; justify-content: center; }
+  .hg-city__map iframe { height: 260px; }
+}
+/* The city guide text is stored inside .hg-prose (page-width article style);
+   here it sits in a column, so drop that wrapper's padding and width. */
+.hg-city__text .hg-prose { max-width: none; margin: 0; padding: 0; }
+.hg-city__text p,
+.hg-city__text li { font-size: 16px; line-height: 1.7; }
+.hg-city__text .hg-prose h3 { font-size: 20px; margin: 24px 0 10px; }
+.hg-city__map { background: var(--Line, #ececec); border-radius: 16px; }
+.hg-city__prices thead th { background: none; }
+.hg-city__prices table th,
+.hg-city__prices table td,
+.hg-city__prices table tr { background: transparent !important; }
+.hg-city__text,
+.hg-city__faq { hyphens: manual; -webkit-hyphens: manual; }

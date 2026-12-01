@@ -6,7 +6,8 @@
  * landing.whatsapp; label is the page title.
  *
  * Sections: available listings (cards), enquiry form with call / WhatsApp,
- * and a fixed Call / WhatsApp / Enquire bar on phones. Styles: css/landing.css.
+ * and a fixed Call / WhatsApp / Enquire bar on phones (hg-enquiry.html.twig).
+ * Styles: css/landing.css.
  */
 #}
 {% if landing.cards %}
@@ -51,26 +52,4 @@
   </section>
 {% endif %}
 
-<section id="enquire" class="hg-landing__enquiry hg-contact" aria-labelledby="hg-landing-enquiry-title">
-  <div class="tf-container">
-    <div class="hg-landing__enquiry-inner">
-      <div class="hg-landing__enquiry-intro">
-        <h2 id="hg-landing-enquiry-title" class="hg-contact__title">Get prices and book a site visit</h2>
-        <p class="hg-contact__lead">Tell us your budget and we will call you back with matching options, the latest price list and visit timings.</p>
-        <div class="hg-landing__quick">
-          <a class="tf-btn bg-color-primary" href="tel:+919983605466"><i class="fa-solid fa-phone" aria-hidden="true"></i> Call +91 99836 05466</a>
-          <a class="tf-btn style-border" href="{{ landing.whatsapp }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp us</a>
-        </div>
-      </div>
-      <div class="hg-contact__card hg-landing__form">
-        {{ landing.form }}
-      </div>
-    </div>
-  </div>
-</section>
-
-<nav class="hg-landing-bar" aria-label="{{ 'Contact options'|t }}">
-  <a href="tel:+919983605466"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Call</span></a>
-  <a href="{{ landing.whatsapp }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
-  <a href="#enquire" class="hg-landing-bar__primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Enquire</span></a>
-</nav>
+{% include '@property/layout/hg-enquiry.html.twig' with {enquiry: landing} only %}

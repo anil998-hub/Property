@@ -39,70 +39,152 @@
     dom_id ? 'js-view-dom-id-' ~ dom_id,
   ]
 %}
-<section class="tf-spacing-1 section-categories pb-0">
-    <div class="tf-container">
-    <div class="row">
-					<div class="col-12">
-	{{ title_prefix }}
-	{% if title %}
-		{{ title }}
-	{% endif %}
-	{{ title_suffix }}
-	{% if header %}
-		<div class="view-header">
-			{{ header }}
+{#
+  City pages (/property/city/{city}): city_page comes from
+  property_city_page_preprocess() and adds a visible heading, the city guide,
+  price summary, map, FAQ and the enquiry form around the listings grid.
+  Styles: css/landing.css (.hg-city).
+#}
+<div{{ attributes.addClass(classes) }}>
+{% if city_page %}
+	<section class="hg-city__intro">
+		<div class="tf-container">
+			<h1 class="hg-city__title">{{ city_page.title }}</h1>
+			<p class="hg-city__lead text-1">
+				{% if city_page.count %}
+					{{ city_page.count }} {{ city_page.count == 1 ? 'property' : 'properties' }} for sale in {{ city_page.name }} that we can show you.
+				{% endif %}
+				Call or WhatsApp us for the latest price list and a site visit.
+			</p>
+			<div class="hg-city__cta">
+				<a class="tf-btn bg-color-primary" href="#enquire">Enquire now</a>
+				<a class="tf-btn style-border" href="tel:+919983605466"><i class="fa-solid fa-phone" aria-hidden="true"></i> Call +91 99836 05466</a>
+			</div>
+			{% if city_page.links %}
+				<nav class="hg-city__links" aria-label="{{ 'Property types in @city'|t({'@city': city_page.name}) }}">
+					{% for link in city_page.links %}
+						<a href="{{ link.url }}">{{ link.title }}</a>
+					{% endfor %}
+				</nav>
+			{% endif %}
 		</div>
-	{% endif %}
-	{% if exposed %}
-		<div class="view-filters">
-			{{ exposed }}
-		</div>
-	{% endif %}
-	{% if attachment_before %}
-		<div class="attachment attachment-before">
-			{{ attachment_before }}
-		</div>
-	{% endif %}
-
-	{% if rows %}
-		
-				
-						
-						<div dir="ltr" class="swiper style-pagination tf-sw-mobile-1 sw-swiper-767 mobile-search" data-screen="767" data-preview="1" data-space="15">
-											<div class="swiper-wrapper tf-layout-mobile-md md-col-2  lg-col-3 ">
-						{{ rows }}
-						</div>
-											<div class="sw-pagination sw-pagination-mb-1 text-center d-lg-none d-block"></div>
-										</div>
+	</section>
+{% endif %}
+<section class="tf-spacing-1 section-categories pb-0{{ city_page ? ' hg-city__listings' }}">
+	<div class="tf-container">
+		<div class="row">
+			<div class="col-12">
+				{{ title_prefix }}
+				{% if title %}
+					{{ title }}
+				{% endif %}
+				{{ title_suffix }}
+				{% if header %}
+					<div class="view-header">
+						{{ header }}
 					</div>
+				{% endif %}
+				{% if exposed %}
+					<div class="view-filters">
+						{{ exposed }}
+					</div>
+				{% endif %}
+				{% if attachment_before %}
+					<div class="attachment attachment-before">
+						{{ attachment_before }}
+					</div>
+				{% endif %}
+
+				{% if rows %}
+					<div dir="ltr" class="swiper style-pagination tf-sw-mobile-1 sw-swiper-767 mobile-search" data-screen="767" data-preview="1" data-space="15">
+						<div class="swiper-wrapper tf-layout-mobile-md md-col-2  lg-col-3 ">
+							{{ rows }}
+						</div>
+						<div class="sw-pagination sw-pagination-mb-1 text-center d-lg-none d-block"></div>
+					</div>
+				{% elseif empty %}
+					<div class="view-empty">
+						{{ empty }}
+					</div>
+				{% endif %}
+
+				{% if pager %}
+					{{ pager }}
+				{% endif %}
+				{% if attachment_after %}
+					<div class="attachment attachment-after">
+						{{ attachment_after }}
+					</div>
+				{% endif %}
+				{% if more %}
+					{{ more }}
+				{% endif %}
+				{% if footer %}
+					<div class="view-footer">
+						{{ footer }}
+					</div>
+				{% endif %}
+				{% if feed_icons %}
+					<div class="feed-icons">
+						{{ feed_icons }}
+					</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</section>
+{% if city_page %}
+	{% if city_page.guide or city_page.prices or city_page.map %}
+		<section class="hg-city__about tf-spacing-1" aria-labelledby="hg-city-about-title">
+			<div class="tf-container">
+				<div class="hg-city__about-inner">
+					<div class="hg-city__guide">
+						<h2 id="hg-city-about-title" class="hg-city__h2">Buying property in {{ city_page.name }}</h2>
+						{% if city_page.guide %}
+							<div class="hg-city__text">{{ city_page.guide }}</div>
+						{% endif %}
+					</div>
+					<aside class="hg-city__aside">
+						{% if city_page.prices %}
+							<div class="hg-city__prices">
+								<h3 class="hg-city__h3">Prices on our current listings</h3>
+								<table>
+									<thead><tr><th scope="col">Type</th><th scope="col">Price</th></tr></thead>
+									<tbody>
+										{% for row in city_page.prices %}
+											<tr>
+												<th scope="row">{{ row.type }} <span>({{ row.count }})</span></th>
+												<td>{{ row.range }}</td>
+											</tr>
+										{% endfor %}
+									</tbody>
+								</table>
+								<p class="hg-city__note">Source: asking prices of the {{ city_page.count }} listings above, as given by the builder or seller. Updated automatically when a listing changes. Ask us for the latest price.</p>
+							</div>
+						{% endif %}
+						{% if city_page.map %}
+							<div class="hg-city__map">
+								<iframe src="{{ city_page.map }}" title="{{ 'Map of @place'|t({'@place': city_page.map_label}) }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" width="600" height="320"></iframe>
+							</div>
+						{% endif %}
+					</aside>
 				</div>
 			</div>
 		</section>
-	{% elseif empty %}
-		<div class="view-empty">
-			{{ empty }}
-		</div>
 	{% endif %}
-
-	{% if pager %}
-		{{ pager }}
+	{% if city_page.faq %}
+		<section class="hg-city__faq" aria-labelledby="hg-city-faq-title">
+			<div class="tf-container">
+				<h2 id="hg-city-faq-title" class="hg-city__h2">Questions about property in {{ city_page.name }}</h2>
+				{% for item in city_page.faq %}
+					<details class="hg-city__faq-item"{{ loop.first ? ' open' }}>
+						<summary>{{ item.question }}</summary>
+						<p>{{ item.answer|nl2br }}</p>
+					</details>
+				{% endfor %}
+			</div>
+		</section>
 	{% endif %}
-	{% if attachment_after %}
-		<div class="attachment attachment-after">
-			{{ attachment_after }}
-		</div>
-	{% endif %}
-	{% if more %}
-		{{ more }}
-	{% endif %}
-	{% if footer %}
-		<div class="view-footer">
-			{{ footer }}
-		</div>
-	{% endif %}
-	{% if feed_icons %}
-		<div class="feed-icons">
-			{{ feed_icons }}
-		</div>
-	{% endif %}
-
+	{% include '@property/layout/hg-enquiry.html.twig' with {enquiry: city_page.enquiry} only %}
+{% endif %}
+</div>

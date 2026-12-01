@@ -360,6 +360,11 @@ document.addEventListener('DOMContentLoaded', function() {
 					<div class="info flex justify-between">
 						<div class="feature">
 							<p class="location text-1 flex items-center gap-10">{{ node.body.value|striptags|trim }}</p>
+							{# Internal link up to the city page (SEO plan: every listing links to its city). #}
+							{% if node.field_city.entity %}
+								{% set city_name = node.field_city.entity.label %}
+								<p class="hg-city-up text-1"><a href="{{ path('view.dream_apartment.page_1', {'arg_0': city_name|lower}) }}">More property in {{ city_name }} <i class="icon-arrow-right" aria-hidden="true"></i></a></p>
+							{% endif %}
 							<ul class="meta-list flex">
 								{% set beds = node.field_beds.value|render|striptags|trim %}
 								{% if beds is not empty %}
