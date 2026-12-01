@@ -33,6 +33,14 @@ elements: |-
     '#counter_minimum': 20
     '#counter_maximum': 80
     '#counter_maximum_message': '20-80 words'
+  partner_help:
+    '#type': checkboxes
+    '#title': 'Want help with a home loan or a legal check? (optional)'
+    '#options':
+      home_loan: 'Connect me with a home loan adviser'
+      legal_check: 'Get the property documents checked by a lawyer'
+    '#description': 'If you tick an option, you agree that we share your name, mobile number and enquiry with our home loan or legal partner, only for that service, so they can contact you. The partner may pay us a referral fee; it does not change what you pay. You can withdraw this at any time by contacting us.'
+    '#description_display': after
   property_id:
     '#type': hidden
     '#title': 'Property ID'

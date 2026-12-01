@@ -1659,3 +1659,50 @@ ul.hg-list li {
 .hg-city-up { margin: 4px 0 8px; }
 .hg-city-up a { color: var(--Primary, #f1913d); font-weight: 600; }
 .hg-city-up a:hover { text-decoration: underline; }
+
+/* Optional home loan / legal check opt-in (webform element partner_help) on
+   the listing enquiry form (listing, landing and city pages). The buyer
+   requirement form styles its checkboxes in contact.css (.hg-lead). */
+.webform-submission-property-contact-form-form fieldset[data-drupal-selector="edit-partner-help"] {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+  min-width: 0;
+}
+.webform-submission-property-contact-form-form fieldset[data-drupal-selector="edit-partner-help"] legend {
+  float: none;
+  width: auto;
+  padding: 0;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--Heading, #2c2e33);
+}
+.webform-submission-property-contact-form-form fieldset[data-drupal-selector="edit-partner-help"] .form-type-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.webform-submission-property-contact-form-form fieldset[data-drupal-selector="edit-partner-help"] input[type="checkbox"] {
+  -webkit-appearance: checkbox;
+  appearance: auto;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0 !important;
+  accent-color: var(--Primary, #f1913d);
+}
+.webform-submission-property-contact-form-form fieldset[data-drupal-selector="edit-partner-help"] .form-type-checkbox label {
+  margin: 0;
+  font-size: 15px !important;
+  font-weight: 400;
+  line-height: 1.45;
+}
+fieldset[data-drupal-selector="edit-partner-help"] .fieldset__description {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--Text, #5c5e61);
+}
