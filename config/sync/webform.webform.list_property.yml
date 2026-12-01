@@ -346,7 +346,7 @@ handlers:
       from_mail: noreply@realestate.heavengoldinfotech.com
       from_options: {  }
       from_name: 'Heaven Gold Real Estate website'
-      reply_to: '[webform_submission:values:email:raw]'
+      reply_to: '[webform_submission:values:email:raw:clear]'
       return_path: ''
       sender_mail: ''
       sender_name: ''

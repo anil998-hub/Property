@@ -1,0 +1,6 @@
+hg_leads.report:
+  title: 'Leads report'
+  description: 'Enquiries by channel, source, campaign, form and week, with CSV export.'
+  route_name: hg_leads.report
+  parent: system.admin_reports
+  weight: -10

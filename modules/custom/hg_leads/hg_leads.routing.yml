@@ -1,0 +1,20 @@
+hg_leads.report:
+  path: '/admin/reports/leads'
+  defaults:
+    _controller: '\Drupal\hg_leads\Controller\LeadsReportController::page'
+    _title: 'Leads report'
+  requirements:
+    _permission: 'view any webform submission'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+hg_leads.report_csv:
+  path: '/admin/reports/leads/csv'
+  defaults:
+    _controller: '\Drupal\hg_leads\Controller\LeadsReportController::csv'
+  requirements:
+    _permission: 'view any webform submission'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE

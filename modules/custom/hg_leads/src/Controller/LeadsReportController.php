@@ -1,0 +1,235 @@
+<?php
+
+namespace Drupal\hg_leads\Controller;
+
+use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Url;
+use Drupal\hg_leads\LeadsReport;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Leads report (/admin/reports/leads) and its CSV export.
+ *
+ * Counts the enquiries from the lead forms by channel, source / campaign,
+ * week, form and landing page for a date range, and works out the cost per
+ * lead from the ad spend typed into the filter. "Qualified" is not known
+ * here: it comes from the sales lead sheet (match rows by reference HG-…).
+ */
+class LeadsReportController extends ControllerBase {
+
+  public function __construct(protected LeadsReport $report) {}
+
+  public static function create(ContainerInterface $container) {
+    return new static(new LeadsReport($container->get('database')));
+  }
+
+  /**
+   * Date range and ad spend from the query string.
+   */
+  protected function filters(Request $request): array {
+    $tz = new \DateTimeZone(date_default_timezone_get());
+    $date = static function ($value, string $fallback) use ($tz): \DateTimeImmutable {
+      $d = is_string($value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value, $tz) : FALSE;
+      // Reject impossible dates such as 2026-13-45 (PHP would roll them over).
+      return $d && $d->format('Y-m-d') === $value ? $d : new \DateTimeImmutable($fallback, $tz);
+    };
+    $to = $date($request->query->get('to'), 'today');
+    $from = $date($request->query->get('from'), '-29 days midnight');
+    if ($from > $to) {
+      [$from, $to] = [$to, $from];
+    }
+    $spend = static fn($v) => is_numeric($v) && $v > 0 ? (float) $v : 0.0;
+    return [
+      'from' => $from,
+      'to' => $to,
+      'spend_search' => $spend($request->query->get('spend_search')),
+      'spend_social' => $spend($request->query->get('spend_social')),
+    ];
+  }
+
+  /**
+   * The report page.
+   */
+  public function page(Request $request): array {
+    $f = $this->filters($request);
+    $rows = $this->report->load($f['from']->getTimestamp(), $f['to']->modify('+1 day')->getTimestamp());
+    $buyer = array_filter($rows, static fn($r) => $r['type'] === 'Buyer lead');
+    $listings = count($rows) - count($buyer);
+    $webforms = $this->entityTypeManager()->getStorage('webform')->loadMultiple(array_keys(hg_leads_webform_events()));
+    $form_label = static fn(string $id) => isset($webforms[$id]) ? $webforms[$id]->label() : $id;
+    $pct = static fn(int $n, int $total) => $total ? round(100 * $n / $total) . '%' : '–';
+    $money = static fn(float $v) => '₹' . number_format($v);
+
+    $build['#attached']['library'][] = 'hg_leads/report';
+
+    // Filter form (GET, so a report can be bookmarked or shared).
+    $build['filters'] = [
+      '#type' => 'inline_template',
+      '#template' => '<form method="get" class="hg-report__filters">
+        <div><label for="hg-from">From</label><input id="hg-from" type="date" name="from" value="{{ from }}"></div>
+        <div><label for="hg-to">To</label><input id="hg-to" type="date" name="to" value="{{ to }}"></div>
+        <div><label for="hg-ss">Google Ads spend (₹)</label><input id="hg-ss" type="number" min="0" step="1" name="spend_search" value="{{ ss }}" placeholder="optional"></div>
+        <div><label for="hg-sm">Meta ads spend (₹)</label><input id="hg-sm" type="number" min="0" step="1" name="spend_social" value="{{ sm }}" placeholder="optional"></div>
+        <div class="hg-report__actions"><button type="submit" class="button button--primary">Show</button>
+        <a class="button" href="{{ csv }}">Download CSV</a></div>
+      </form>',
+      '#context' => [
+        'from' => $f['from']->format('Y-m-d'),
+        'to' => $f['to']->format('Y-m-d'),
+        'ss' => $f['spend_search'] ?: '',
+        'sm' => $f['spend_social'] ?: '',
+        'csv' => Url::fromRoute('hg_leads.report_csv', [], ['query' => ['from' => $f['from']->format('Y-m-d'), 'to' => $f['to']->format('Y-m-d')]])->toString(),
+      ],
+    ];
+
+    $loan = count(array_filter($buyer, static fn($r) => in_array('home_loan', $r['partner_help'], TRUE)));
+    $legal = count(array_filter($buyer, static fn($r) => in_array('legal_check', $r['partner_help'], TRUE)));
+    $vendor = count(array_filter($buyer, static fn($r) => $r['routed_to'] !== '' && $r['routed_to'] !== 'HQ only'));
+    $not_recorded = count(array_filter($buyer, static fn($r) => $r['channel'] === 'Not recorded'));
+    $build['summary'] = [
+      '#theme' => 'item_list',
+      '#attributes' => ['class' => ['hg-report__totals']],
+      '#items' => [
+        ['#markup' => '<strong>' . count($buyer) . '</strong> buyer leads'],
+        ['#markup' => '<strong>' . $listings . '</strong> properties offered (list your property)'],
+        ['#markup' => '<strong>' . $vendor . '</strong> sent to vendors'],
+        ['#markup' => '<strong>' . $loan . '</strong> want a home loan, <strong>' . $legal . '</strong> a legal check'],
+      ],
+      '#prefix' => '<h2>' . $this->t('@from to @to', ['@from' => $f['from']->format('j M Y'), '@to' => $f['to']->format('j M Y')]) . '</h2>',
+    ];
+    if (!$rows) {
+      $build['empty'] = ['#markup' => '<p>' . $this->t('No enquiries in this period.') . '</p>'];
+      return $build;
+    }
+
+    // By channel, with cost per lead for the paid channels.
+    $by = [];
+    foreach ($buyer as $r) {
+      $by[$r['channel']] = ($by[$r['channel']] ?? 0) + 1;
+    }
+    arsort($by);
+    $spend = ['Paid search' => $f['spend_search'], 'Paid social' => $f['spend_social']];
+    foreach ($spend as $channel => $amount) {
+      if ($amount && !isset($by[$channel])) {
+        $by[$channel] = 0;
+      }
+    }
+    $channel_rows = [];
+    foreach ($by as $channel => $n) {
+      $amount = $spend[$channel] ?? 0;
+      $channel_rows[] = [
+        $channel,
+        $n,
+        $pct($n, count($buyer)),
+        $amount ? $money($amount) : '',
+        $amount ? ($n ? $money($amount / $n) : 'no leads') : '',
+      ];
+    }
+    $build['channels'] = [
+      '#type' => 'table',
+      '#caption' => $this->t('Buyer leads by channel'),
+      '#header' => [$this->t('Channel'), $this->t('Leads'), $this->t('Share'), $this->t('Ad spend'), $this->t('Cost per lead')],
+      '#rows' => $channel_rows,
+      '#suffix' => '<p class="hg-report__note">' . $this->t('Cost per <em>qualified</em> lead = ad spend ÷ the leads your sales team marked qualified in the lead sheet (match them by the HG- reference in the CSV).') . ($not_recorded ? ' ' . $this->t('"Not recorded": enquiries sent before source tracking was added, or from browsers that block scripts.') : '') . '</p>',
+    ];
+
+    // By source / medium and campaign.
+    $by = [];
+    foreach ($buyer as $r) {
+      $key = ($r['source'] ?: '(not recorded)') . "\t" . $r['campaign'];
+      $by[$key] = ($by[$key] ?? 0) + 1;
+    }
+    arsort($by);
+    $build['sources'] = [
+      '#type' => 'table',
+      '#caption' => $this->t('Buyer leads by source and campaign'),
+      '#header' => [$this->t('Source / medium'), $this->t('Campaign'), $this->t('Leads')],
+      '#rows' => array_map(static fn($k, $n) => array_merge(explode("\t", $k), [$n]), array_keys(array_slice($by, 0, 30, TRUE)), array_slice($by, 0, 30, TRUE)),
+    ];
+
+    // By week (Monday to Sunday).
+    $weeks = [];
+    foreach ($rows as $r) {
+      $monday = (new \DateTimeImmutable('@' . $r['created']))->setTimezone($f['from']->getTimezone())->modify('monday this week')->format('Y-m-d');
+      $weeks[$monday][$r['type']] = ($weeks[$monday][$r['type']] ?? 0) + 1;
+      if ($r['type'] === 'Buyer lead' && in_array($r['channel'], ['Paid search', 'Paid social', 'Other paid'], TRUE)) {
+        $weeks[$monday]['paid'] = ($weeks[$monday]['paid'] ?? 0) + 1;
+      }
+    }
+    ksort($weeks);
+    $build['weeks'] = [
+      '#type' => 'table',
+      '#caption' => $this->t('By week'),
+      '#header' => [$this->t('Week starting'), $this->t('Buyer leads'), $this->t('of which paid'), $this->t('Properties offered')],
+      '#rows' => array_map(static fn($w, $c) => [(new \DateTimeImmutable($w))->format('D j M Y'), $c['Buyer lead'] ?? 0, $c['paid'] ?? 0, $c['Listing (supply)'] ?? 0], array_keys($weeks), $weeks),
+    ];
+
+    // By form and by landing page.
+    $by = [];
+    foreach ($rows as $r) {
+      $by[$r['webform']] = ($by[$r['webform']] ?? 0) + 1;
+    }
+    arsort($by);
+    $build['forms'] = [
+      '#type' => 'table',
+      '#caption' => $this->t('By form'),
+      '#header' => [$this->t('Form'), $this->t('Submissions')],
+      '#rows' => array_map(static fn($id, $n) => [$form_label($id), $n], array_keys($by), $by),
+    ];
+    $by = [];
+    foreach ($buyer as $r) {
+      $by[$r['landing'] ?: '(not recorded)'] = ($by[$r['landing'] ?: '(not recorded)'] ?? 0) + 1;
+    }
+    arsort($by);
+    $build['landing'] = [
+      '#type' => 'table',
+      '#caption' => $this->t('Buyer leads by first page visited (landing page)'),
+      '#header' => [$this->t('Landing page'), $this->t('Leads')],
+      '#rows' => array_map(static fn($p, $n) => [$p, $n], array_keys(array_slice($by, 0, 15, TRUE)), array_slice($by, 0, 15, TRUE)),
+    ];
+    return $build;
+  }
+
+  /**
+   * CSV of every lead in the range, one row per submission.
+   */
+  public function csv(Request $request): Response {
+    $f = $this->filters($request);
+    $rows = $this->report->load($f['from']->getTimestamp(), $f['to']->modify('+1 day')->getTimestamp());
+    $labels = [];
+    foreach ($this->entityTypeManager()->getStorage('webform')->loadMultiple(array_keys(hg_leads_webform_events())) as $id => $w) {
+      $labels[$id] = $w->label();
+    }
+    $out = fopen('php://temp', 'r+');
+    // UTF-8 BOM so Excel shows ₹ and Hindi names correctly.
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['Reference', 'Date', 'Time', 'Type', 'Form', 'Channel', 'Source / medium', 'Campaign', 'Keyword', 'Landing page', 'Property', 'Sent to vendor', 'Home loan', 'Legal check', 'Name', 'Mobile']);
+    $tz = $f['from']->getTimezone();
+    foreach ($rows as $r) {
+      $at = (new \DateTimeImmutable('@' . $r['created']))->setTimezone($tz);
+      $line = [
+        'HG-' . $r['sid'], $at->format('Y-m-d'), $at->format('H:i'), $r['type'], $labels[$r['webform']] ?? $r['webform'],
+        $r['channel'], $r['source'], $r['campaign'], implode(', ', $r['data']['utm_term'] ?? []), $r['landing'],
+        $r['property'], $r['routed_to'],
+        in_array('home_loan', $r['partner_help'], TRUE) ? 'yes' : '',
+        in_array('legal_check', $r['partner_help'], TRUE) ? 'yes' : '',
+        $r['name'], $r['mobile'],
+      ];
+      // Values typed by visitors must not run as spreadsheet formulas.
+      $line = array_map(static fn($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v, $line);
+      fputcsv($out, $line);
+    }
+    rewind($out);
+    $csv = stream_get_contents($out);
+    fclose($out);
+    $name = 'leads-' . $f['from']->format('Y-m-d') . '-to-' . $f['to']->format('Y-m-d') . '.csv';
+    return new Response($csv, 200, [
+      'Content-Type' => 'text/csv; charset=utf-8',
+      'Content-Disposition' => 'attachment; filename="' . $name . '"',
+      'Cache-Control' => 'private, no-store',
+    ]);
+  }
+
+}

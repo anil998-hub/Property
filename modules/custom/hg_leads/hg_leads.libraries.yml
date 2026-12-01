@@ -13,3 +13,8 @@ consent:
   dependencies:
     - core/drupalSettings
     - google_tag/gtag
+
+report:
+  css:
+    theme:
+      css/report.css: {}

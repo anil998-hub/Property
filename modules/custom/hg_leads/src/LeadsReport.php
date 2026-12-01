@@ -1,0 +1,127 @@
+<?php
+
+namespace Drupal\hg_leads;
+
+use Drupal\Core\Database\Connection;
+
+/**
+ * Loads lead form submissions for the leads report and classifies them.
+ *
+ * Reads the tables directly (no entity loading) so a few thousand
+ * submissions stay fast. Lead forms and their type come from
+ * hg_leads_webform_events(): "generate_lead" forms are buyer leads,
+ * "submit_listing" is supply (owners and agents listing a property).
+ */
+class LeadsReport {
+
+  /**
+   * Submission values used by the report and the CSV.
+   */
+  const FIELDS = [
+    'lead_source', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term',
+    'gclid', 'fbclid', 'landing_page', 'property_title', 'routed_to',
+    'partner_help', 'full_name', 'name', 'mobile_number', 'mobile', 'phone_number',
+  ];
+
+  public function __construct(protected Connection $database) {}
+
+  /**
+   * Leads created in [$from, $to), oldest first.
+   *
+   * @return array
+   *   Rows keyed by submission ID: sid, created, webform, type, channel,
+   *   source (the "source / medium" label), campaign, landing (path without
+   *   query), plus the raw values in 'data'.
+   */
+  public function load(int $from, int $to): array {
+    $types = hg_leads_webform_events();
+    $rows = [];
+    $query = $this->database->select('webform_submission', 's')
+      ->fields('s', ['sid', 'webform_id', 'created'])
+      ->condition('s.webform_id', array_keys($types), 'IN')
+      ->condition('s.in_draft', 0)
+      ->condition('s.created', [$from, $to - 1], 'BETWEEN')
+      ->orderBy('s.created');
+    foreach ($query->execute() as $r) {
+      $rows[$r->sid] = [
+        'sid' => (int) $r->sid,
+        'created' => (int) $r->created,
+        'webform' => $r->webform_id,
+        'type' => $types[$r->webform_id] === 'submit_listing' ? 'Listing (supply)' : 'Buyer lead',
+        'data' => [],
+      ];
+    }
+    if (!$rows) {
+      return [];
+    }
+    foreach (array_chunk(array_keys($rows), 500) as $sids) {
+      $data = $this->database->select('webform_submission_data', 'd')
+        ->fields('d', ['sid', 'name', 'value'])
+        ->condition('d.sid', $sids, 'IN')
+        ->condition('d.name', self::FIELDS, 'IN')
+        ->execute();
+      foreach ($data as $d) {
+        // Checkboxes (partner_help) have one row per ticked option.
+        $rows[$d->sid]['data'][$d->name][] = (string) $d->value;
+      }
+    }
+    foreach ($rows as &$row) {
+      $v = static fn(string $k) => implode(', ', array_filter($row['data'][$k] ?? []));
+      $row['source'] = $v('lead_source');
+      $row['channel'] = self::channel($row['source'], $v('gclid'), $v('fbclid'));
+      $row['campaign'] = $v('utm_campaign');
+      $landing = $v('landing_page');
+      // Path only (no query string), without the install folder (local).
+      $landing = (string) parse_url($landing, PHP_URL_PATH);
+      $base = rtrim(base_path(), '/');
+      if ($base !== '' && str_starts_with($landing, $base . '/')) {
+        $landing = substr($landing, strlen($base));
+      }
+      $row['landing'] = $landing;
+      $row['name'] = $v('full_name') ?: $v('name');
+      $row['mobile'] = $v('mobile_number') ?: ($v('mobile') ?: $v('phone_number'));
+      $row['property'] = $v('property_title');
+      $row['routed_to'] = $v('routed_to');
+      $row['partner_help'] = $row['data']['partner_help'] ?? [];
+    }
+    return $rows;
+  }
+
+  /**
+   * Marketing channel from the "source / medium" label set by attribution.js.
+   */
+  public static function channel(string $source, string $gclid = '', string $fbclid = ''): string {
+    if ($source === '') {
+      return 'Not recorded';
+    }
+    [$src, $medium] = array_map('trim', explode('/', strtolower($source), 2) + [1 => '']);
+    $paid = (bool) preg_match('/^(cpc|ppc|paid.*|cpm|display|ads?)$/', $medium);
+    $social_src = (bool) preg_match('/(facebook|instagram|^fb$|^ig$|meta|whatsapp|^wa$|youtube|linkedin|twitter|^x$|^t$)/', $src);
+    if ($medium === 'paid-or-social') {
+      return 'Facebook / Instagram (paid or organic)';
+    }
+    if ($paid || $gclid !== '') {
+      if ($social_src) {
+        return 'Paid social';
+      }
+      return preg_match('/(google|bing|yahoo)/', $src) || $gclid !== '' ? 'Paid search' : 'Other paid';
+    }
+    if ($medium === 'organic') {
+      return 'Organic search';
+    }
+    if ($medium === 'social' || $social_src) {
+      return 'Organic social';
+    }
+    if ($medium === 'email') {
+      return 'Email';
+    }
+    if ($src === '(direct)') {
+      return 'Direct';
+    }
+    if ($medium === 'referral') {
+      return 'Referral';
+    }
+    return 'Other';
+  }
+
+}
