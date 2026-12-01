@@ -217,3 +217,67 @@ function hg_leads_mail_alter(array &$message) {
     }
   }
 }
+
+/**
+ * Whether a listing's featured period (field_featured) includes today.
+ *
+ * Featured listings are "sticky" (core flag), which every listing view sorts
+ * first and which the card templates use for the "Featured" badge.
+ */
+function hg_leads_listing_in_featured_period(\Drupal\node\NodeInterface $node, ?string $today = NULL): bool {
+  if ($node->bundle() !== 'luxury_listings' || !$node->hasField('field_featured') || $node->get('field_featured')->isEmpty()) {
+    return FALSE;
+  }
+  $today ??= (new \DateTimeImmutable('now', new \DateTimeZone(date_default_timezone_get())))->format('Y-m-d');
+  $item = $node->get('field_featured')->first();
+  $start = (string) $item->value;
+  $end = (string) ($item->end_value ?: $item->value);
+  return $start <= $today && $today <= $end;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for node.
+ *
+ * Listings with a featured period: sticky follows the dates, so editors only
+ * set the period. Listings without one keep whatever sticky an editor set.
+ */
+function hg_leads_node_presave(\Drupal\node\NodeInterface $node) {
+  if ($node->bundle() !== 'luxury_listings' || !$node->hasField('field_featured')) {
+    return;
+  }
+  $original = $node->isNew() ? NULL : (method_exists($node, 'getOriginal') ? $node->getOriginal() : ($node->original ?? NULL));
+  // Has a period now, or had one that was just removed (featured ends).
+  if (!$node->get('field_featured')->isEmpty() || ($original && !$original->get('field_featured')->isEmpty())) {
+    $node->setSticky(hg_leads_listing_in_featured_period($node));
+  }
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Once a day, start and end featured periods (sticky on or off) for
+ * listings whose period began or ended since they were last saved.
+ */
+function hg_leads_cron() {
+  $state = \Drupal::state();
+  $today = (new \DateTimeImmutable('now', new \DateTimeZone(date_default_timezone_get())))->format('Y-m-d');
+  if ($state->get('hg_leads.featured_checked') === $today) {
+    return;
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(FALSE)
+    ->condition('type', 'luxury_listings')
+    ->exists('field_featured.value')
+    ->execute();
+  foreach ($storage->loadMultiple($ids) as $node) {
+    $featured = hg_leads_listing_in_featured_period($node, $today);
+    if ($node->isSticky() !== $featured) {
+      $node->setSticky($featured);
+      $node->setNewRevision(TRUE);
+      $node->setRevisionLogMessage($featured ? 'Featured period started.' : 'Featured period ended.');
+      $node->save();
+      \Drupal::logger('hg_leads')->info('Listing @nid "@title": featured @state.', ['@nid' => $node->id(), '@title' => $node->label(), '@state' => $featured ? 'on' : 'off']);
+    }
+  }
+  $state->set('hg_leads.featured_checked', $today);
+}

@@ -99,6 +99,28 @@ class LeadsReportController extends ControllerBase {
       ],
       '#prefix' => '<h2>' . $this->t('@from to @to', ['@from' => $f['from']->format('j M Y'), '@to' => $f['to']->format('j M Y')]) . '</h2>',
     ];
+    // Featured listings pilot (independent of the date filter above).
+    $featured_rows = [];
+    foreach ($this->report->featured($f['from']->getTimezone()) as $r) {
+      $featured_rows[] = [
+        ['data' => ['#type' => 'link', '#title' => trim(strip_tags($r['node']->label())), '#url' => $r['node']->toUrl()]],
+        $r['start']->format('j M Y') . ' – ' . $r['end']->format('j M Y'),
+        $r['days'] ? ($r['active'] ? $this->t('Running, day @d', ['@d' => $r['days']]) : $this->t('Ended (@d days)', ['@d' => $r['days']])) : $this->t('Not started'),
+        $r['during'] ?? '–',
+        $r['before'] ?? '–',
+        $r['during'] === NULL ? '' : ($r['before'] ? sprintf('%+d%%', round(100 * ($r['during'] - $r['before']) / $r['before'])) : ($r['during'] ? $this->t('new enquiries') : '0')),
+      ];
+    }
+    if ($featured_rows) {
+      $build['featured'] = [
+        '#type' => 'table',
+        '#caption' => $this->t('Featured listings pilot'),
+        '#header' => [$this->t('Listing'), $this->t('Featured period'), $this->t('Status'), $this->t('Enquiries while featured'), $this->t('Same number of days before'), $this->t('Change')],
+        '#rows' => $featured_rows,
+        '#suffix' => '<p class="hg-report__note">' . $this->t('Enquiries sent from the form on the listing\'s own page (not from landing or city pages). Compare with page views in GA4 for the same dates. A few enquiries either way is noise: judge the pilot on all featured listings together.') . '</p>',
+      ];
+    }
+
     if (!$rows) {
       $build['empty'] = ['#markup' => '<p>' . $this->t('No enquiries in this period.') . '</p>'];
       return $build;

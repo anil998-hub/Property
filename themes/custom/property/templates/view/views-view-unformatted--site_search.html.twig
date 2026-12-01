@@ -64,7 +64,7 @@
 											{% set image_card = image_uri ? image_uri|image_style('property_card') : null %}
 											<img src="{{ image_card ?: file_url(image_uri) }}" alt="{{ image_alt }}" class="article-image"></a>
 										<ul class="box-tag flex gap-8 ">
-											<li class="flat-tag text-4 bg-main fw-6 text_white">Featured</li>
+											{# "Featured" only for listings in a featured period (sticky): a paid placement must be labelled honestly. #}{% if node.isSticky() %}<li class="flat-tag text-4 bg-main fw-6 text_white">Featured</li>{% endif %}
 											<li class="flat-tag text-4 bg-3 fw-6 text_white">For Sale</li>
 										</ul>
 										{# Removed: "Add Favorite" / "Quick View" icons linked to "#" (features not built yet). #}

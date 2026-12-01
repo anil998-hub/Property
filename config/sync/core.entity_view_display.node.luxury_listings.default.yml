@@ -11,6 +11,7 @@ dependencies:
     - field.field.node.luxury_listings.field_contact_us
     - field.field.node.luxury_listings.field_deatils
     - field.field.node.luxury_listings.field_description
+    - field.field.node.luxury_listings.field_featured
     - field.field.node.luxury_listings.field_flats
     - field.field.node.luxury_listings.field_image
     - field.field.node.luxury_listings.field_list
@@ -217,6 +218,7 @@ content:
     weight: 1
     region: content
 hidden:
+  field_featured: true
   field_locality: true
   field_possession: true
   field_price_from: true

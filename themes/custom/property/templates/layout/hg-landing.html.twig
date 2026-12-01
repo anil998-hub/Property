@@ -27,6 +27,7 @@
                 {% endif %}
               </a>
               <ul class="box-tag flex gap-8">
+                {% if card.featured %}<li class="flat-tag text-4 bg-main fw-6 text_white">Featured</li>{% endif %}
                 <li class="flat-tag text-4 bg-3 fw-6 text_white">For Sale</li>
                 {% if card.type %}<li class="flat-tag text-4 bg-main fw-6 text_white">{{ card.type }}</li>{% endif %}
               </ul>

@@ -17,9 +17,8 @@ dependencies:
     - node.type.luxury_listings
     - taxonomy.vocabulary.flats
   content:
-    - 'taxonomy_term:flats:00f8b3d9-9a52-4f0e-a394-a92afb059f35'
-    - 'taxonomy_term:flats:4116140f-4d95-46c3-858f-20858986b25d'
-    - 'taxonomy_term:flats:dcadea0c-7819-47a4-a5c2-e96ae739e516'
+    - 'taxonomy_term:flats:5b49c0a2-b032-4b82-a5b7-708478ee6a78'
+    - 'taxonomy_term:property:985df8c1-2a1e-4b55-9f1b-17f8b0069b3b'
   module:
     - image
     - node
@@ -761,6 +760,21 @@ display:
         options: {  }
       empty: {  }
       sorts:
+        sticky:
+          id: sticky
+          table: node_field_data
+          field: sticky
+          relationship: none
+          group_type: group
+          admin_label: 'Featured first'
+          entity_type: node
+          entity_field: sticky
+          plugin_id: boolean
+          order: DESC
+          expose:
+            label: ''
+            field_identifier: ''
+          exposed: false
         created:
           id: created
           table: node_field_data

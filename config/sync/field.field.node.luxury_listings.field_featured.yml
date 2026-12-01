@@ -1,0 +1,21 @@
+uuid: 00b83db4-d3e4-409a-8452-39cfcd2080d7
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_featured
+    - node.type.luxury_listings
+  module:
+    - datetime_range
+id: node.luxury_listings.field_featured
+field_name: field_featured
+entity_type: node
+bundle: luxury_listings
+label: 'Featured period'
+description: 'Paid or trial placement: from the start date to the end date (inclusive) the listing shows a "Featured" badge and comes first on city, type and search pages. It switches off by itself after the end date. Leave empty for a normal listing.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: daterange

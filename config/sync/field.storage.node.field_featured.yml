@@ -1,0 +1,20 @@
+uuid: 43abef72-bd3d-4800-ab4f-9ea9fa2b8ed8
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - datetime_range
+    - node
+id: node.field_featured
+field_name: field_featured
+entity_type: node
+type: daterange
+settings:
+  datetime_type: date
+module: datetime_range
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

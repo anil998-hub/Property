@@ -901,6 +901,7 @@ function property_landing_preprocess(array &$variables): void {
       'beds' => $text('field_beds'),
       'city' => $listing->get('field_city')->entity ? $listing->get('field_city')->entity->label() : '',
       'type' => $listing->get('field_properties')->entity ? $listing->get('field_properties')->entity->label() : '',
+      'featured' => $listing->isSticky(),
     ];
   }
 
@@ -1055,4 +1056,15 @@ function _property_city_price_ranges(array $listings): array {
   }
   usort($rows, static fn($a, $b) => strcmp($a['type'], $b['type']));
   return $rows;
+}
+
+/**
+ * Implements hook_preprocess_views_view_fields().
+ *
+ * hg_featured: the row's listing is in a featured period (sticky), for the
+ * "Featured" badge on listing cards.
+ */
+function property_preprocess_views_view_fields(array &$variables) {
+  $entity = $variables['row']->_entity ?? NULL;
+  $variables['hg_featured'] = $entity instanceof \Drupal\node\NodeInterface && $entity->bundle() === 'luxury_listings' && $entity->isSticky();
 }

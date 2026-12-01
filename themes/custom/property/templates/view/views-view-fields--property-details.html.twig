@@ -47,7 +47,7 @@
 			{# Or create your own link #}
 				<a href="{{ title_url }}"> {{ fields.field_image.content }}</a>
 			<ul class="box-tag flex gap-8 ">
-				<li class="flat-tag text-4 bg-main fw-6 text_white">Featured</li>
+				{# "Featured" only for listings in a featured period (sticky): a paid placement must be labelled honestly. #}{% if hg_featured %}<li class="flat-tag text-4 bg-main fw-6 text_white">Featured</li>{% endif %}
 				<li class="flat-tag text-4 bg-3 fw-6 text_white">For Sale</li>
 			</ul>
 			{# Removed: "Add Favorite" / "Quick View" icons linked to "#" (features not built yet). #}

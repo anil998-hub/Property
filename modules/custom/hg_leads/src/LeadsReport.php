@@ -135,4 +135,53 @@ class LeadsReport {
     return 'Other';
   }
 
+
+  /**
+   * Enquiries about one listing (listing enquiry form) in [$from, $to).
+   */
+  public function listingEnquiries(int $nid, int $from, int $to): int {
+    $query = $this->database->select('webform_submission', 's');
+    $query->join('webform_submission_data', 'd', 'd.sid = s.sid AND d.name = :name', [':name' => 'property_id']);
+    return (int) $query
+      ->condition('s.webform_id', 'property_contact_form')
+      ->condition('s.in_draft', 0)
+      ->condition('d.value', (string) $nid)
+      ->condition('s.created', [$from, $to - 1], 'BETWEEN')
+      ->countQuery()->execute()->fetchField();
+  }
+
+  /**
+   * Featured pilot: each listing with a featured period, with its enquiries
+   * during the period so far and in the same number of days just before.
+   *
+   * @return array
+   *   Rows: title, url, start, end, days, during, before, active.
+   */
+  public function featured(\DateTimeZone $tz): array {
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $ids = $storage->getQuery()->accessCheck(FALSE)
+      ->condition('type', 'luxury_listings')
+      ->exists('field_featured.value')
+      ->sort('field_featured.value', 'DESC')
+      ->execute();
+    $today = new \DateTimeImmutable('today', $tz);
+    $rows = [];
+    foreach ($storage->loadMultiple($ids) as $node) {
+      $item = $node->get('field_featured')->first();
+      $start = new \DateTimeImmutable($item->value, $tz);
+      $end = new \DateTimeImmutable($item->end_value ?: $item->value, $tz);
+      if ($start > $today) {
+        $rows[] = ['node' => $node, 'start' => $start, 'end' => $end, 'days' => 0, 'during' => NULL, 'before' => NULL, 'active' => FALSE];
+        continue;
+      }
+      // Days counted so far: start .. min(end, today), inclusive.
+      $last = $end < $today ? $end : $today;
+      $days = (int) $start->diff($last)->days + 1;
+      $during = $this->listingEnquiries((int) $node->id(), $start->getTimestamp(), $last->modify('+1 day')->getTimestamp());
+      $before = $this->listingEnquiries((int) $node->id(), $start->modify("-$days days")->getTimestamp(), $start->getTimestamp());
+      $rows[] = ['node' => $node, 'start' => $start, 'end' => $end, 'days' => $days, 'during' => $during, 'before' => $before, 'active' => $end >= $today];
+    }
+    return $rows;
+  }
+
 }

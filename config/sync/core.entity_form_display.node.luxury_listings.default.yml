@@ -11,6 +11,7 @@ dependencies:
     - field.field.node.luxury_listings.field_contact_us
     - field.field.node.luxury_listings.field_deatils
     - field.field.node.luxury_listings.field_description
+    - field.field.node.luxury_listings.field_featured
     - field.field.node.luxury_listings.field_flats
     - field.field.node.luxury_listings.field_image
     - field.field.node.luxury_listings.field_list
@@ -32,6 +33,7 @@ dependencies:
     - image.style.thumbnail
     - node.type.luxury_listings
   module:
+    - datetime_range
     - file
     - image
     - link
@@ -126,6 +128,12 @@ content:
       summary_rows: 3
       placeholder: ''
       show_summary: false
+    third_party_settings: {  }
+  field_featured:
+    type: daterange_default
+    weight: 31
+    region: content
+    settings: {  }
     third_party_settings: {  }
   field_flats:
     type: options_select
