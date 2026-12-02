@@ -1,0 +1,28 @@
+uuid: b2147a67-896f-4412-87bd-582157130884
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_guide_listings
+    - node.type.guide
+    - node.type.luxury_listings
+id: node.guide.field_guide_listings
+field_name: field_guide_listings
+entity_type: node
+bundle: guide
+label: 'Listings mentioned'
+description: 'Shown as property cards under the guide (2–4 is best). Only published listings appear.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      luxury_listings: luxury_listings
+    sort:
+      field: title
+      direction: ASC
+    auto_create: false
+field_type: entity_reference

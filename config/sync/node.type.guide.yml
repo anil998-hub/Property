@@ -1,0 +1,11 @@
+uuid: 699e204a-0699-465e-b139-3520afae305f
+langcode: en-gb
+status: true
+dependencies: {  }
+name: Guide
+type: guide
+description: 'Buying guides and local articles for /guides (SEO plan: one a week). Link to the cities and listings the guide is about.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

@@ -1,0 +1,24 @@
+uuid: d370dc3b-7aaa-43f6-8df9-590f6376a0f6
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.body
+    - node.type.guide
+  module:
+    - text
+id: node.guide.body
+field_name: body
+entity_type: node
+bundle: guide
+label: Article
+description: 'Write for buyers: short paragraphs, headings (H2/H3), and cite official sources for laws, fees and prices. The summary is shown on the guides page and in Google results (about 150 characters).'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  display_summary: true
+  required_summary: false
+  allowed_formats: {  }
+field_type: text_with_summary

@@ -1,0 +1,21 @@
+uuid: 320e3c00-7b6d-4414-8f45-e980df3fb0c5
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_guide_author
+    - node.type.guide
+id: node.guide.field_guide_author
+field_name: field_guide_author
+entity_type: node
+bundle: guide
+label: Author
+description: 'Shown as "By …". Use a real person when possible, e.g. "Ravi Sharma, Heaven Gold Real Estate".'
+required: true
+translatable: true
+default_value:
+  -
+    value: 'Heaven Gold Real Estate team'
+default_value_callback: ''
+settings: {  }
+field_type: string

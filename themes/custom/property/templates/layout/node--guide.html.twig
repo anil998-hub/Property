@@ -1,0 +1,48 @@
+{#
+/**
+ * @file
+ * Guide, full page. Variables from property_guide_preprocess(): guide
+ * (author, published, updated, image, summary, cities) and landing (cards of
+ * the listings mentioned, enquiry form, mobile bar; hg-landing.html.twig).
+ * Styles: css/landing.css (.hg-guide).
+ */
+#}
+{{ attach_library('claro/classy.node') }}
+<article{{ attributes.addClass('node', 'node--type-guide', 'hg-guide') }}>
+  <header class="hg-guide__header">
+    <div class="tf-container">
+      <p class="hg-guide__crumb"><a href="{{ path('view.guides.page_1') }}">{{ 'Property guides'|t }}</a></p>
+      {{ title_prefix }}
+      <h1 class="hg-guide__title">{{ label }}</h1>
+      {{ title_suffix }}
+      <p class="hg-guide__meta">
+        {{ 'By'|t }} {{ guide.author }} · <time datetime="{{ guide.published_iso }}">{{ guide.published }}</time>
+        {% if guide.updated %} · {{ 'Updated'|t }} {{ guide.updated }}{% endif %}
+      </p>
+      {% if guide.summary %}
+        <p class="hg-guide__lead">{{ guide.summary }}</p>
+      {% endif %}
+    </div>
+  </header>
+  {% if guide.image %}
+    <figure class="hg-guide__image tf-container">
+      <img src="{{ guide.image.url }}" alt="{{ guide.image.alt }}" width="1200" height="600" fetchpriority="high">
+    </figure>
+  {% endif %}
+  <div class="hg-guide__body tf-container">
+    <div class="hg-prose">
+      {{ content.body }}
+    </div>
+    {% if guide.cities %}
+      <nav class="hg-guide__cities" aria-label="{{ 'Property in these cities'|t }}">
+        <span>{{ 'See property in'|t }}</span>
+        {% for city in guide.cities %}
+          <a href="{{ city.url }}">{{ city.name }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </div>
+  {% if landing %}
+    {% include '@property/layout/hg-landing.html.twig' %}
+  {% endif %}
+</article>

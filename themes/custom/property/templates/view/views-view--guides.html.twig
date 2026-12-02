@@ -1,0 +1,21 @@
+{#
+/**
+ * @file
+ * Property guides index (/guides): heading, intro, grid of guide cards
+ * (node--guide--teaser.html.twig), pager. Styles: css/landing.css.
+ */
+#}
+<div{{ attributes.addClass('view', 'view-guides', 'hg-guides') }}>
+  <section class="tf-spacing-1">
+    <div class="tf-container">
+      <h1 class="hg-guides__title">{{ 'Property guides'|t }}</h1>
+      <p class="hg-guides__lead text-1">{{ 'Practical advice on buying plots, flats and villas in Bhiwadi, Tapukara and Dharuhera: checks, costs, documents and loans.'|t }}</p>
+      {% if rows %}
+        <div class="hg-guides__grid">{{ rows }}</div>
+      {% elseif empty %}
+        {{ empty }}
+      {% endif %}
+      {{ pager }}
+    </div>
+  </section>
+</div>

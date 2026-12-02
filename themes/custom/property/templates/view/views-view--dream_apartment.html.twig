@@ -185,6 +185,15 @@
 			</div>
 		</section>
 	{% endif %}
+	{% if city_page.guides %}
+		<section class="hg-city__guides" aria-labelledby="hg-city-guides-title">
+			<div class="tf-container">
+				<h2 id="hg-city-guides-title" class="hg-city__h2">Guides for buyers in {{ city_page.name }}</h2>
+				<div class="hg-guides__grid">{{ city_page.guides }}</div>
+				<p class="hg-city__more"><a href="{{ path('view.guides.page_1') }}">All property guides</a></p>
+			</div>
+		</section>
+	{% endif %}
 	{% include '@property/layout/hg-enquiry.html.twig' with {enquiry: city_page.enquiry} only %}
 {% endif %}
 </div>

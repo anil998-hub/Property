@@ -21,6 +21,7 @@ node_search:
       webform: webform
       work_together: work_together
       faq: faq
+      guide: guide
     languages:
       en-gb: en-gb
       und: und
@@ -38,7 +39,9 @@ help_search:
   advanced:
     types:
       faq: faq
+      guide: guide
 user_search:
   advanced:
     types:
       faq: faq
+      guide: guide

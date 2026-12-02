@@ -424,6 +424,7 @@ function property_preprocess_node(&$variables) {
   // Landing pages (basic pages with "Show enquiry panel"): listing cards,
   // enquiry form and mobile Call / WhatsApp / Enquire bar.
   property_landing_preprocess($variables);
+  property_guide_preprocess($variables);
 
   if ($node->getType() == 'luxury_listings') {
     $variables['contact_form'] = [
@@ -875,16 +876,41 @@ function property_landing_preprocess(array &$variables): void {
     return;
   }
 
-  $cards = [];
   $cache_tags = [];
-  foreach ($node->get('field_landing_listings')->referencedEntities() as $listing) {
+  $cards = _property_listing_cards($node->get('field_landing_listings')->referencedEntities(), $cache_tags);
+
+  $variables['landing'] = [
+    'cards' => $cards,
+    'form' => [
+      '#type' => 'webform',
+      '#webform' => 'property_contact_form',
+      '#default_data' => [
+        'property_id' => $node->id(),
+        'property_title' => $node->label(),
+      ],
+    ],
+    'whatsapp' => 'https://wa.me/919983605466?text=' . rawurlencode('Hi, I am interested in ' . $node->label() . '. Please share details.'),
+  ];
+  $variables['#attached']['library'][] = 'property/landing';
+  $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $cache_tags, ['node_list:luxury_listings']);
+}
+
+/**
+ * Listing cards (title, url, image, price, size, beds, city, type, featured)
+ * for landing pages and guides (templates/layout/hg-landing.html.twig).
+ * Unpublished or inaccessible listings are skipped; their cache tags are
+ * added to $cache_tags.
+ */
+function _property_listing_cards(array $listings, array &$cache_tags): array {
+  $cards = [];
+  $style = \Drupal\image\Entity\ImageStyle::load('property_card');
+  foreach ($listings as $listing) {
     if (!$listing->isPublished() || !$listing->access('view')) {
       continue;
     }
     $cache_tags = array_merge($cache_tags, $listing->getCacheTags());
     $image = NULL;
     if (!$listing->get('field_image')->isEmpty() && ($file = $listing->get('field_image')->entity)) {
-      $style = \Drupal\image\Entity\ImageStyle::load('property_card');
       $image = [
         'url' => $style ? $style->buildUrl($file->getFileUri()) : \Drupal::service('file_url_generator')->generateString($file->getFileUri()),
         'alt' => $listing->get('field_image')->alt ?: $listing->label(),
@@ -904,21 +930,98 @@ function property_landing_preprocess(array &$variables): void {
       'featured' => $listing->isSticky(),
     ];
   }
+  return $cards;
+}
 
+/**
+ * Guides (node type "guide"): byline, dates, image, city links, the
+ * listings mentioned as cards, the enquiry form, and Article structured
+ * data. Templates: node--guide.html.twig (full), node--guide--teaser.html.twig
+ * (cards on /guides and city pages). Styles: css/landing.css (.hg-guide).
+ */
+function property_guide_preprocess(array &$variables): void {
+  $node = $variables['node'];
+  if ($node->bundle() !== 'guide') {
+    return;
+  }
+  $formatter = \Drupal::service('date.formatter');
+  $image = NULL;
+  if (!$node->get('field_image')->isEmpty() && ($file = $node->get('field_image')->entity)) {
+    $style = \Drupal\image\Entity\ImageStyle::load(($variables['view_mode'] ?? '') === 'full' ? 'wide' : 'property_card');
+    $image = [
+      'url' => $style ? $style->buildUrl($file->getFileUri()) : \Drupal::service('file_url_generator')->generateString($file->getFileUri()),
+      'alt' => $node->get('field_image')->alt ?: '',
+      'absolute' => \Drupal::service('file_url_generator')->generateAbsoluteString($file->getFileUri()),
+    ];
+  }
+  $summary = trim(strip_tags((string) ($node->get('body')->summary ?: text_summary((string) $node->get('body')->value, NULL, 200))));
+  $created = (int) $node->getCreatedTime();
+  $changed = (int) $node->getChangedTime();
+  $variables['guide'] = [
+    'author' => trim((string) $node->get('field_guide_author')->value) ?: 'Heaven Gold Real Estate team',
+    'published' => $formatter->format($created, 'custom', 'j F Y'),
+    'published_iso' => date('c', $created),
+    'updated' => date('Y-m-d', $changed) !== date('Y-m-d', $created) ? $formatter->format($changed, 'custom', 'j F Y') : '',
+    'image' => $image,
+    'summary' => $summary,
+    'cities' => [],
+  ];
+  foreach ($node->get('field_guide_cities')->referencedEntities() as $city) {
+    $variables['guide']['cities'][] = [
+      'name' => $city->label(),
+      'url' => \Drupal\Core\Url::fromRoute('view.dream_apartment.page_1', ['arg_0' => mb_strtolower($city->label())])->toString(),
+    ];
+  }
+  // Card and page styles (css/landing.css).
+  $variables['#attached']['library'][] = 'property/landing';
+  if (($variables['view_mode'] ?? '') !== 'full') {
+    return;
+  }
+
+  // Listings mentioned + enquiry form + mobile action bar (shared with
+  // landing pages: hg-landing.html.twig).
+  $cache_tags = [];
   $variables['landing'] = [
-    'cards' => $cards,
+    'cards' => _property_listing_cards($node->get('field_guide_listings')->referencedEntities(), $cache_tags),
+    'cards_title' => 'Properties in this guide',
     'form' => [
       '#type' => 'webform',
       '#webform' => 'property_contact_form',
-      '#default_data' => [
-        'property_id' => $node->id(),
-        'property_title' => $node->label(),
-      ],
+      '#default_data' => ['property_id' => $node->id(), 'property_title' => 'Guide: ' . $node->label()],
     ],
-    'whatsapp' => 'https://wa.me/919983605466?text=' . rawurlencode('Hi, I am interested in ' . $node->label() . '. Please share details.'),
+    'whatsapp' => 'https://wa.me/919983605466?text=' . rawurlencode('Hi, I read your guide "' . $node->label() . '". Please share property options.'),
   ];
-  $variables['#attached']['library'][] = 'property/landing';
-  $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $cache_tags, ['node_list:luxury_listings']);
+  $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $cache_tags);
+
+  // Article structured data (author and dates, as the SEO plan asks).
+  $home = \Drupal\Core\Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+  $article = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Article',
+    'headline' => mb_substr($node->label(), 0, 110),
+    'description' => $summary,
+    'datePublished' => date('c', $created),
+    'dateModified' => date('c', $changed),
+    'author' => ['@type' => 'Person', 'name' => $variables['guide']['author']],
+    'publisher' => ['@id' => rtrim($home, '/') . '/#organization'],
+    'mainEntityOfPage' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+    'inLanguage' => 'en-IN',
+  ];
+  if (str_contains($variables['guide']['author'], 'Heaven Gold')) {
+    $article['author'] = ['@type' => 'Organization', 'name' => $variables['guide']['author']];
+  }
+  if ($image) {
+    $article['image'] = $image['absolute'];
+  }
+  $variables['#attached']['html_head'][] = [
+    [
+      '#type' => 'html_tag',
+      '#tag' => 'script',
+      '#attributes' => ['type' => 'application/ld+json'],
+      '#value' => \Drupal\Core\Render\Markup::create(json_encode($article, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)),
+    ],
+    'property_guide_article',
+  ];
 }
 
 /**
@@ -962,7 +1065,16 @@ function property_city_page_preprocess(array &$variables): void {
   $city = $term->label();
   $description = $term->get('description');
 
+  // Latest guides about this city (cards), linking city -> guides.
+  $guide_ids = \Drupal::entityQuery('node')->accessCheck(TRUE)
+    ->condition('type', 'guide')->condition('status', 1)
+    ->condition('field_guide_cities', $term->id())
+    ->sort('created', 'DESC')->range(0, 3)->execute();
+  $guides = $guide_ids ? \Drupal::entityTypeManager()->getViewBuilder('node')
+    ->viewMultiple(\Drupal::entityTypeManager()->getStorage('node')->loadMultiple($guide_ids), 'teaser') : NULL;
+
   $variables['city_page'] = [
+    'guides' => $guides,
     'name' => $city,
     'title' => (string) $view->getTitle(),
     'count' => count($listings),
@@ -990,7 +1102,7 @@ function property_city_page_preprocess(array &$variables): void {
   $variables['header'] = [];
   $variables['title'] = [];
   $variables['#attached']['library'][] = 'property/landing';
-  $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $term->getCacheTags(), ['node_list:luxury_listings']);
+  $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $term->getCacheTags(), ['node_list:luxury_listings', 'node_list:guide']);
 }
 
 /**

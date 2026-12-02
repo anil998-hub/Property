@@ -14,7 +14,7 @@
   <section class="hg-landing__listings tf-spacing-1" aria-labelledby="hg-landing-listings-title">
     <div class="tf-container">
       <div class="heading-section text-center">
-        <h2 id="hg-landing-listings-title" class="title">Available now</h2>
+        <h2 id="hg-landing-listings-title" class="title">{{ landing.cards_title|default('Available now') }}</h2>
         <p class="text-1">{{ landing.cards|length }} {{ landing.cards|length == 1 ? 'property' : 'properties' }} we can show you. Call or send an enquiry for the latest price list and a site visit.</p>
       </div>
       <div class="hg-landing__grid">

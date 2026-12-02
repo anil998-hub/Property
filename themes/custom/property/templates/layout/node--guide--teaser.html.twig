@@ -1,0 +1,22 @@
+{#
+/**
+ * @file
+ * Guide card (/guides and city pages). Variables: guide (see
+ * property_guide_preprocess()). Styles: css/landing.css (.hg-guide-card).
+ */
+#}
+<article{{ attributes.addClass('hg-guide-card') }}>
+  <a class="hg-guide-card__image" href="{{ url }}" tabindex="-1" aria-hidden="true">
+    {% if guide.image %}
+      <img src="{{ guide.image.url }}" alt="" loading="lazy" decoding="async" width="600" height="400">
+    {% endif %}
+  </a>
+  <div class="hg-guide-card__body">
+    <p class="hg-guide-card__meta">{{ guide.published }}</p>
+    {{ title_prefix }}
+    <h3 class="hg-guide-card__title"><a href="{{ url }}">{{ label }}</a></h3>
+    {{ title_suffix }}
+    {% if guide.summary %}<p class="hg-guide-card__summary">{{ guide.summary }}</p>{% endif %}
+    <a class="hg-guide-card__more" href="{{ url }}">{{ 'Read the guide'|t }} <span aria-hidden="true">→</span></a>
+  </div>
+</article>
