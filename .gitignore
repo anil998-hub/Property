@@ -29,3 +29,6 @@
 .DS_Store
 Thumbs.db
 *.log
+
+# Business strategy documents: kept local, never pushed (the repo is public).
+/docs/growth/

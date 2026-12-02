@@ -161,3 +161,9 @@ $settings['allow_authorize_operations'] = FALSE;
 $settings['update_free_access'] = FALSE;
 $settings['rebuild_access'] = FALSE;
 $settings['skip_permissions_hardening'] = FALSE;
+
+// IndexNow (simple_sitemap_engines): verification key, served publicly at
+// https://realestate.heavengoldinfotech.com/55e09f54-7224-432e-a17b-9b21e69af2a0.txt so search engines can
+// confirm submissions come from this site. Not a secret; kept here (not in
+// Drupal state) so it survives database copies and is the same on every deploy.
+$settings['simple_sitemap_engines.index_now.key'] = '55e09f54-7224-432e-a17b-9b21e69af2a0';

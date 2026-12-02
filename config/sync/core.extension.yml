@@ -75,6 +75,7 @@ module:
   seo_checklist: 0
   shortcut: 0
   simple_sitemap: 0
+  simple_sitemap_engines: 0
   simplenews: 0
   system: 0
   taxonomy: 0
@@ -89,18 +90,14 @@ module:
   webform: 0
   webform_access: 0
   webform_attachment: 0
-  webform_example_handler: 0
   webform_image_select: 0
   webform_node: 0
-  webform_options_custom: 0
   webform_options_limit: 0
   webform_scheduled_email: 0
-  webform_templates: 0
   webform_ui: 0
   yoast_seo: 0
   pathauto: 1
   webform_bootstrap: 1
-  xmlsitemap: 1
   views: 10
   paragraphs: 11
   custom_search: 50

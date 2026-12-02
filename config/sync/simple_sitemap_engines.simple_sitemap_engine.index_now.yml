@@ -1,0 +1,11 @@
+uuid: 78f70dab-3f50-442a-ac86-b10110acaca9
+langcode: en-gb
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: cJyK6yH2O24Ko_CAZowYLFSdl58TLX_gRZ6CigRanKs
+id: index_now
+label: IndexNow
+url: null
+index_now_url: 'https://api.indexnow.org/indexnow?url=[url]&key=[key]'
+sitemap_variants: {  }
