@@ -37,3 +37,21 @@ ul.hg-report__totals {
 .hg-report__note { max-width: 70ch; color: #55565b; }
 table caption { text-align: left; font-weight: 600; font-size: 1.1em; padding: 16px 0 8px; }
 .hg-report__ranges { margin: -12px 0 24px; }
+
+/* Leads page (/admin/leads). */
+.hg-leads__filters { margin: 0 0 16px; }
+.hg-leads__table td { vertical-align: top; }
+.hg-leads__table td small { color: #55565b; }
+.hg-leads__table .form-item { margin: 0; }
+.hg-leads__table select,
+.hg-leads__table input.form-text { min-height: 2.25rem; }
+.hg-leads__table textarea { min-height: 2.5rem; }
+.hg-leads__row--new td:first-child { border-left: 4px solid #d72222; }
+.hg-leads__row--won td:first-child { border-left: 4px solid #2e7d32; }
+.hg-leads__row--lost { opacity: .7; }
+/* Claro sizes form elements by their size/cols attributes; set widths that
+   fit the values (deal values like 1500000, short names). */
+.hg-leads__table input[name$="[value]"] { width: 7rem !important; min-width: 7rem; }
+.hg-leads__table select[name$="[lost_reason]"] { width: 9.5rem !important; }
+.hg-leads__table input[name$="[owner]"] { width: 6rem !important; }
+.hg-leads__table textarea { width: 12rem !important; }

@@ -44,14 +44,42 @@ class LeadsReport {
    *   query), plus the raw values in 'data'.
    */
   public function load(int $from, int $to): array {
-    $types = hg_leads_webform_events();
-    $rows = [];
     $query = $this->database->select('webform_submission', 's')
       ->fields('s', ['sid', 'webform_id', 'created'])
-      ->condition('s.webform_id', array_keys($types), 'IN')
+      ->condition('s.webform_id', array_keys(hg_leads_webform_events()), 'IN')
       ->condition('s.in_draft', 0)
       ->condition('s.created', [$from, $to - 1], 'BETWEEN')
       ->orderBy('s.created');
+    return $this->build($query);
+  }
+
+  /**
+   * The given leads (submission IDs), in the given order.
+   */
+  public function loadBySids(array $sids): array {
+    if (!$sids) {
+      return [];
+    }
+    $query = $this->database->select('webform_submission', 's')
+      ->fields('s', ['sid', 'webform_id', 'created'])
+      ->condition('s.sid', $sids, 'IN');
+    $rows = $this->build($query);
+    $ordered = [];
+    foreach ($sids as $sid) {
+      if (isset($rows[$sid])) {
+        $ordered[$sid] = $rows[$sid];
+      }
+    }
+    return $ordered;
+  }
+
+  /**
+   * Builds report rows from a webform_submission query (sid, webform_id,
+   * created), including the sales status from the Leads page.
+   */
+  protected function build($query): array {
+    $types = hg_leads_webform_events();
+    $rows = [];
     foreach ($query->execute() as $r) {
       $rows[$r->sid] = [
         'sid' => (int) $r->sid,
@@ -94,6 +122,18 @@ class LeadsReport {
       $row['routed_to'] = $v('routed_to');
       $row['partner_help'] = $row['data']['partner_help'] ?? [];
       $row['timeline'] = self::TIMELINES[$v('timeline')] ?? '';
+    }
+    unset($row);
+    // Sales follow-up (Leads page); no row = new.
+    $statuses = (new LeadStatus($this->database))->load(array_keys($rows));
+    foreach ($rows as $sid => &$row) {
+      $st = $statuses[$sid] ?? [];
+      $row['status'] = $st['status'] ?? 'new';
+      $row['contacted'] = isset($st['contacted']) ? (int) $st['contacted'] : NULL;
+      $row['value'] = isset($st['value']) ? (int) $st['value'] : NULL;
+      $row['lost_reason'] = $st['lost_reason'] ?? '';
+      $row['owner'] = $st['owner'] ?? '';
+      $row['notes'] = $st['notes'] ?? '';
     }
     return $rows;
   }

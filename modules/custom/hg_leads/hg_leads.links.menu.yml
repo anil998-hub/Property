@@ -4,3 +4,10 @@ hg_leads.report:
   route_name: hg_leads.report
   parent: system.admin_reports
   weight: -10
+
+hg_leads.manage:
+  title: 'Leads'
+  description: 'Every enquiry with its follow-up: status, deal value, owner and notes.'
+  route_name: hg_leads.manage
+  parent: system.admin
+  weight: -8

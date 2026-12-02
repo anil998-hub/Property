@@ -281,3 +281,14 @@ function hg_leads_cron() {
   }
   $state->set('hg_leads.featured_checked', $today);
 }
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for webform_submission.
+ *
+ * Remove the sales follow-up of deleted leads (Leads page).
+ */
+function hg_leads_webform_submission_delete(WebformSubmissionInterface $submission) {
+  if (\Drupal::database()->schema()->tableExists('hg_leads_status')) {
+    (new \Drupal\hg_leads\LeadStatus(\Drupal::database()))->delete([(int) $submission->id()]);
+  }
+}

@@ -18,3 +18,14 @@ hg_leads.report_csv:
   options:
     _admin_route: TRUE
     no_cache: TRUE
+
+hg_leads.manage:
+  path: '/admin/leads'
+  defaults:
+    _form: '\Drupal\hg_leads\Form\LeadsManageForm'
+    _title: 'Leads'
+  requirements:
+    _permission: 'view any webform submission,edit any webform submission'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE

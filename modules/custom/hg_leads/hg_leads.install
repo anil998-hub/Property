@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for Heaven Gold leads.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function hg_leads_schema() {
+  return [
+    'hg_leads_status' => _hg_leads_status_schema(),
+  ];
+}
+
+/**
+ * Sales status of each lead (one row per webform submission).
+ *
+ * Kept outside the webforms so the public forms, their emails and the
+ * vendor emails are unaffected. A lead without a row is "New".
+ */
+function _hg_leads_status_schema(): array {
+  return [
+    'description' => 'Sales follow-up of lead form submissions (Leads page).',
+    'fields' => [
+      'sid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'description' => 'webform_submission.sid'],
+      'status' => ['type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'default' => 'new'],
+      'contacted' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE, 'description' => 'When the lead first left "New" (first response).'],
+      'value' => ['type' => 'int', 'unsigned' => TRUE, 'size' => 'big', 'not null' => FALSE, 'description' => 'Commission or deal value in rupees (won leads).'],
+      'lost_reason' => ['type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'default' => ''],
+      'owner' => ['type' => 'varchar', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+      'notes' => ['type' => 'text', 'size' => 'normal', 'not null' => FALSE],
+      'changed' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+    ],
+    'primary key' => ['sid'],
+    'indexes' => ['status' => ['status']],
+  ];
+}
+
+/**
+ * Create the lead status table (Leads page).
+ */
+function hg_leads_update_10001() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('hg_leads_status')) {
+    $schema->createTable('hg_leads_status', _hg_leads_status_schema());
+    return t('Created the hg_leads_status table.');
+  }
+  return t('hg_leads_status already exists.');
+}

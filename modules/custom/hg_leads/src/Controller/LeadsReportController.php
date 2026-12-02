@@ -5,6 +5,7 @@ namespace Drupal\hg_leads\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Drupal\hg_leads\LeadsReport;
+use Drupal\hg_leads\LeadStatus;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -93,6 +94,14 @@ class LeadsReportController extends ControllerBase {
     $legal = count(array_filter($buyer, static fn($r) => in_array('legal_check', $r['partner_help'], TRUE)));
     $vendor = count(array_filter($buyer, static fn($r) => $r['routed_to'] !== '' && $r['routed_to'] !== 'HQ only'));
     $not_recorded = count(array_filter($buyer, static fn($r) => $r['channel'] === 'Not recorded'));
+    // Sales follow-up from the Leads page.
+    $qualified = count(array_filter($buyer, static fn($r) => in_array($r['status'], LeadStatus::QUALIFIED, TRUE)));
+    $visits = count(array_filter($buyer, static fn($r) => in_array($r['status'], LeadStatus::VISIT, TRUE)));
+    $won = array_filter($rows, static fn($r) => $r['status'] === 'won');
+    $revenue = array_sum(array_map(static fn($r) => (int) $r['value'], $won));
+    $responses = array_values(array_map(static fn($r) => $r['contacted'] - $r['created'], array_filter($rows, static fn($r) => $r['contacted'])));
+    sort($responses);
+    $median = $responses ? $responses[intdiv(count($responses), 2)] : NULL;
     $build['summary'] = [
       '#theme' => 'item_list',
       '#attributes' => ['class' => ['hg-report__totals']],
@@ -101,6 +110,9 @@ class LeadsReportController extends ControllerBase {
         ['#markup' => '<strong>' . $listings . '</strong> properties offered (list your property)'],
         ['#markup' => '<strong>' . $vendor . '</strong> sent to vendors'],
         ['#markup' => '<strong>' . $loan . '</strong> want a home loan, <strong>' . $legal . '</strong> a legal check'],
+        ['#markup' => '<strong>' . $qualified . '</strong> qualified, <strong>' . $visits . '</strong> site visits, <strong>' . count($won) . '</strong> won'],
+        ['#markup' => '<strong>' . ($revenue ? $money($revenue) : '₹0') . '</strong> deal value won'],
+        ['#markup' => '<strong>' . ($median === NULL ? '–' : \Drupal::service('date.formatter')->formatInterval($median, 2)) . '</strong> median first response'],
       ],
       '#prefix' => '<h2>' . $this->t('@from to @to', ['@from' => $f['from']->format('j M Y'), '@to' => $f['to']->format('j M Y')]) . '</h2>',
     ];
@@ -146,20 +158,30 @@ class LeadsReportController extends ControllerBase {
     $channel_rows = [];
     foreach ($by as $channel => $n) {
       $amount = $spend[$channel] ?? 0;
+      $in = array_filter($buyer, static fn($r) => $r['channel'] === $channel);
+      $q = count(array_filter($in, static fn($r) => in_array($r['status'], LeadStatus::QUALIFIED, TRUE)));
+      $v = count(array_filter($in, static fn($r) => in_array($r['status'], LeadStatus::VISIT, TRUE)));
+      $w = array_filter($in, static fn($r) => $r['status'] === 'won');
+      $value = array_sum(array_map(static fn($r) => (int) $r['value'], $w));
       $channel_rows[] = [
         $channel,
         $n,
         $pct($n, count($buyer)),
+        $q,
+        $v,
+        count($w),
+        $value ? $money($value) : '',
         $amount ? $money($amount) : '',
         $amount ? ($n ? $money($amount / $n) : 'no leads') : '',
+        $amount ? ($q ? $money($amount / $q) : 'none qualified') : '',
       ];
     }
     $build['channels'] = [
       '#type' => 'table',
       '#caption' => $this->t('Buyer leads by channel'),
-      '#header' => [$this->t('Channel'), $this->t('Leads'), $this->t('Share'), $this->t('Ad spend'), $this->t('Cost per lead')],
+      '#header' => [$this->t('Channel'), $this->t('Leads'), $this->t('Share'), $this->t('Qualified'), $this->t('Visits'), $this->t('Won'), $this->t('Deal value'), $this->t('Ad spend'), $this->t('Cost per lead'), $this->t('Cost per qualified lead')],
       '#rows' => $channel_rows,
-      '#suffix' => '<p class="hg-report__note">' . $this->t('Cost per <em>qualified</em> lead = ad spend ÷ the leads your sales team marked qualified in the lead sheet (match them by the HG- reference in the CSV).') . ($not_recorded ? ' ' . $this->t('"Not recorded": enquiries sent before source tracking was added, or from browsers that block scripts.') : '') . '</p>',
+      '#suffix' => '<p class="hg-report__note">' . $this->t('Qualified, visits and won come from the <a href=":url">Leads page</a>, where the sales team updates each lead. Keep it up to date for these numbers to be right.', [':url' => Url::fromRoute('hg_leads.manage')->toString()]) . ($not_recorded ? ' ' . $this->t('"Not recorded": enquiries sent before source tracking was added, or from browsers that block scripts.') : '') . '</p>',
     ];
 
     // Lead quality by channel: how soon buyers plan to buy (optional
@@ -284,7 +306,7 @@ class LeadsReportController extends ControllerBase {
     $out = fopen('php://temp', 'r+');
     // UTF-8 BOM so Excel shows ₹ and Hindi names correctly.
     fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['Reference', 'Date', 'Time', 'Type', 'Form', 'Channel', 'Source / medium', 'Campaign', 'Keyword', 'Landing page', 'Property', 'Sent to vendor', 'Buying timeline', 'Home loan', 'Legal check', 'Name', 'Mobile']);
+    fputcsv($out, ['Reference', 'Date', 'Time', 'Type', 'Form', 'Channel', 'Source / medium', 'Campaign', 'Keyword', 'Landing page', 'Property', 'Sent to vendor', 'Buying timeline', 'Home loan', 'Legal check', 'Name', 'Mobile', 'Status', 'First response (minutes)', 'Deal value', 'Lost reason', 'Assigned to', 'Notes']);
     $tz = $f['from']->getTimezone();
     foreach ($rows as $r) {
       $at = (new \DateTimeImmutable('@' . $r['created']))->setTimezone($tz);
@@ -295,6 +317,11 @@ class LeadsReportController extends ControllerBase {
         in_array('home_loan', $r['partner_help'], TRUE) ? 'yes' : '',
         in_array('legal_check', $r['partner_help'], TRUE) ? 'yes' : '',
         $r['name'], $r['mobile'],
+        LeadStatus::STATUSES[$r['status']] ?? $r['status'],
+        $r['contacted'] ? (string) round(($r['contacted'] - $r['created']) / 60) : '',
+        $r['value'] === NULL ? '' : (string) $r['value'],
+        $r['lost_reason'] !== '' ? (LeadStatus::LOST_REASONS[$r['lost_reason']] ?? $r['lost_reason']) : '',
+        $r['owner'], $r['notes'],
       ];
       // Values typed by visitors must not run as spreadsheet formulas.
       $line = array_map(static fn($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v, $line);
