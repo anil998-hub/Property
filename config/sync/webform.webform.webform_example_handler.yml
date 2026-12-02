@@ -164,11 +164,10 @@ settings:
   serial_disabled: false
 access:
   create:
-    roles:
-      - anonymous
-      - authenticated
+    roles: {  }
     users: {  }
-    permissions: {  }
+    permissions:
+      - 'administer webform'
   view_any:
     roles: {  }
     users: {  }

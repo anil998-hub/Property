@@ -74,13 +74,18 @@ class LeadsReportController extends ControllerBase {
         <div><label for="hg-sm">Meta ads spend (₹)</label><input id="hg-sm" type="number" min="0" step="1" name="spend_social" value="{{ sm }}" placeholder="optional"></div>
         <div class="hg-report__actions"><button type="submit" class="button button--primary">Show</button>
         <a class="button" href="{{ csv }}">Download CSV</a></div>
-      </form>',
+      </form>
+      <p class="hg-report__ranges">Quick ranges: {% for r in ranges %}<a href="{{ r.url }}">{{ r.label }}</a>{{ loop.last ? "" : " · " }}{% endfor %}</p>',
       '#context' => [
         'from' => $f['from']->format('Y-m-d'),
         'to' => $f['to']->format('Y-m-d'),
         'ss' => $f['spend_search'] ?: '',
         'sm' => $f['spend_social'] ?: '',
         'csv' => Url::fromRoute('hg_leads.report_csv', [], ['query' => ['from' => $f['from']->format('Y-m-d'), 'to' => $f['to']->format('Y-m-d')]])->toString(),
+        'ranges' => array_map(static fn($label, $days) => [
+          'label' => $label,
+          'url' => Url::fromRoute('hg_leads.report', [], ['query' => ['from' => (new \DateTimeImmutable("-$days days"))->format('Y-m-d'), 'to' => (new \DateTimeImmutable('today'))->format('Y-m-d')]])->toString(),
+        ], ['Last 30 days', 'Last 90 days (quarter review)', 'Last 12 months'], [29, 89, 364]),
       ],
     ];
 
@@ -192,6 +197,36 @@ class LeadsReportController extends ControllerBase {
       '#header' => [$this->t('Source / medium'), $this->t('Campaign'), $this->t('Leads')],
       '#rows' => array_map(static fn($k, $n) => array_merge(explode("\t", $k), [$n]), array_keys(array_slice($by, 0, 30, TRUE)), array_slice($by, 0, 30, TRUE)),
     ];
+
+    // By month, for the quarter review (only when the range spans months).
+    $months = [];
+    foreach ($rows as $r) {
+      $m = (new \DateTimeImmutable('@' . $r['created']))->setTimezone($f['from']->getTimezone())->format('Y-m');
+      $months[$m] ??= ['buyer' => 0, 'paid' => 0, 'soon' => 0, 'answered' => 0, 'listings' => 0, 'loan' => 0];
+      if ($r['type'] !== 'Buyer lead') {
+        $months[$m]['listings']++;
+        continue;
+      }
+      $months[$m]['buyer']++;
+      $months[$m]['paid'] += in_array($r['channel'], ['Paid search', 'Paid social', 'Other paid'], TRUE) ? 1 : 0;
+      if ($r['timeline'] !== '') {
+        $months[$m]['answered']++;
+        $months[$m]['soon'] += in_array($r['timeline'], ['Immediately', 'In 1–3 months'], TRUE) ? 1 : 0;
+      }
+      $months[$m]['loan'] += in_array('home_loan', $r['partner_help'], TRUE) ? 1 : 0;
+    }
+    if (count($months) > 1) {
+      ksort($months);
+      $build['months'] = [
+        '#type' => 'table',
+        '#caption' => $this->t('By month'),
+        '#header' => [$this->t('Month'), $this->t('Buyer leads'), $this->t('of which paid'), $this->t('Buying within 3 months'), $this->t('Properties offered'), $this->t('Want a home loan')],
+        '#rows' => array_map(static fn($m, $c) => [
+          (new \DateTimeImmutable($m . '-01'))->format('F Y'), $c['buyer'], $c['paid'],
+          $c['answered'] ? round(100 * $c['soon'] / $c['answered']) . '%' : '–', $c['listings'], $c['loan'],
+        ], array_keys($months), $months),
+      ];
+    }
 
     // By week (Monday to Sunday).
     $weeks = [];

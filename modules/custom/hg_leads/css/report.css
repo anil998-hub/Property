@@ -36,3 +36,4 @@ ul.hg-report__totals {
 .hg-report__totals strong { font-size: 1.4em; }
 .hg-report__note { max-width: 70ch; color: #55565b; }
 table caption { text-align: left; font-weight: 600; font-size: 1.1em; padding: 16px 0 8px; }
+.hg-report__ranges { margin: -12px 0 24px; }
