@@ -1794,17 +1794,42 @@ form.views-exposed-form.hg-search-form--full {
   .hg-search__title { font-size: 26px; }
 }
 
-/* Home banner search: the City select sits next to Type. */
-.wg-filter .form-item--city {
-  flex-shrink: 0;
-  min-width: 130px;
+/* Home banner search: City and Type selects get a fixed width. A select
+   with width:100% inside a flex item sized only by min-width collapses to
+   a small circle in some browsers (Safari), so give both a definite size. */
+.wg-filter .form-item--city,
+.wg-filter .form-item--filter {
+  flex: 0 0 140px;
+  width: 140px;
+  min-width: 140px;
+}
+.wg-filter .form-item--city fieldset,
+.wg-filter .form-item--filter fieldset {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 /* (The theme's form template drops form classes, so target the banner's
    .wg-filter wrapper.) */
 .wg-filter select.form-select {
+  display: block;
+  width: 100%;
+  min-width: 140px;
   height: 55px;
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: normal;
   padding: 0 2rem 0 1.1rem;
-  font-size: 14px;
+  font-size: 14px !important; /* the theme sizes #edit-filter by ID */
   font-weight: 600;
   text-align: center;
+}
+
+/* Phones: the banner form stacks; keep the theme's full-width rows. */
+@media (max-width: 767px) {
+  .wg-filter .form-item--city,
+  .wg-filter .form-item--filter { flex: 0 0 auto; width: auto; min-width: 130px; }
+  .wg-filter select.form-select { min-width: 0; }
 }
