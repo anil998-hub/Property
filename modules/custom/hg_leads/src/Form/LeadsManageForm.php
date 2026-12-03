@@ -100,6 +100,12 @@ class LeadsManageForm extends FormBase {
 
     if (!$rows) {
       $form['empty'] = ['#markup' => '<p>' . $this->t('No leads here.') . '</p>'];
+      // The last lead may have left the list while the page was open: without
+      // a button the save would be ignored silently.
+      if ($this->getRequest()->isMethod('POST')) {
+        $form['actions'] = ['#type' => 'actions'];
+        $form['actions']['submit'] = ['#type' => 'submit', '#value' => $this->t('Save changes'), '#button_type' => 'primary'];
+      }
       return $form;
     }
 
@@ -194,6 +200,12 @@ class LeadsManageForm extends FormBase {
           'notes' => (string) $r['notes'],
         ],
       ];
+      // Hidden input, not a value: the form is rebuilt on submit, and this must
+      // be the lead as the person saw it.
+      $form['leads'][$sid]['loaded'] = [
+        '#type' => 'hidden',
+        '#default_value' => self::fingerprint($form['leads'][$sid]['original']['#value']),
+      ];
     }
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = ['#type' => 'submit', '#value' => $this->t('Save changes'), '#button_type' => 'primary'];
@@ -219,13 +231,31 @@ class LeadsManageForm extends FormBase {
       return;
     }
     $saved = 0;
-    foreach ((array) $form_state->getValue('leads') as $sid => $v) {
+    $skipped = [];
+    $submitted = (array) $form_state->getValue('leads');
+    // Leads that left this list meanwhile (someone changed their status, or new
+    // leads moved them to the next page): not in the rebuilt form.
+    $input = $form_state->getUserInput()['leads'] ?? [];
+    foreach (is_array($input) ? $input : [] as $sid => $v) {
+      if (!isset($submitted[$sid]) && is_array($v) && isset($v['loaded']) && self::fingerprint($v) !== $v['loaded']) {
+        $skipped[] = 'HG-' . (int) $sid;
+      }
+    }
+    foreach ($submitted as $sid => $v) {
       $original = $v['original'] ?? [];
-      unset($v['original']);
+      $loaded = (string) ($v['loaded'] ?? '');
+      unset($v['original'], $v['loaded']);
+      // Someone else saved this lead while the page was open.
+      if ($loaded !== self::fingerprint($original)) {
+        if (self::fingerprint($v) !== $loaded) {
+          $skipped[] = 'HG-' . $sid;
+        }
+        continue;
+      }
       $v['value'] = preg_replace('/\D+/', '', (string) $v['value']);
       $changed = FALSE;
       foreach (['status', 'value', 'lost_reason', 'owner', 'notes'] as $key) {
-        if (trim((string) ($v[$key] ?? '')) !== trim((string) ($original[$key] ?? ''))) {
+        if (trim(str_replace("\r\n", "\n", (string) ($v[$key] ?? ''))) !== trim(str_replace("\r\n", "\n", (string) ($original[$key] ?? '')))) {
           $changed = TRUE;
         }
       }
@@ -234,7 +264,25 @@ class LeadsManageForm extends FormBase {
         $saved++;
       }
     }
-    $this->messenger()->addStatus($saved ? $this->formatPlural($saved, 'Saved 1 lead.', 'Saved @count leads.') : $this->t('No changes.'));
+    if ($skipped) {
+      $this->messenger()->addWarning($this->formatPlural(count($skipped), '@leads was changed by someone else, or moved out of this list, while your page was open. Your change to it was not saved. Check it and save again.', '@leads were changed by someone else, or moved out of this list, while your page was open. Your changes to them were not saved. Check them and save again.', ['@leads' => implode(', ', $skipped)]));
+    }
+    if ($saved || !$skipped) {
+      $this->messenger()->addStatus($saved ? $this->formatPlural($saved, 'Saved 1 lead.', 'Saved @count leads.') : $this->t('No changes.'));
+    }
+  }
+
+  /**
+   * Fingerprint of a lead's follow-up, to notice changes by someone else.
+   */
+  protected static function fingerprint(array $values): string {
+    $parts = [];
+    foreach (['status', 'value', 'lost_reason', 'owner', 'notes'] as $key) {
+      $value = $values[$key] ?? '';
+      $value = is_scalar($value) ? trim(str_replace("\r\n", "\n", (string) $value)) : '';
+      $parts[] = $key === 'value' ? preg_replace('/\D+/', '', $value) : $value;
+    }
+    return hash('sha256', json_encode($parts));
   }
 
   /**
