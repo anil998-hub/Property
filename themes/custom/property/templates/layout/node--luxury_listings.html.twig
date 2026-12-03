@@ -650,11 +650,12 @@ document.addEventListener('DOMContentLoaded', function() {
 			</div>
 			<div class="col-xl-4 col-lg-5">
 				<div class="tf-sidebar sticky-sidebar">
-					<h4 class="heading-title mb-30">Contacts Sellers</h4>
+					<h2 id="enquire" class="heading-title h4 mb-30 hg-listing-enquire">{{ node.field_sold_on.value ? 'Ask for similar property' : 'Ask about this property' }}</h2>
 
 					{% if contact_form is defined and contact_form %}
 						{{ contact_form }}
 					{% endif %}
+					{% if hg_whatsapp %}{% include '@property/layout/hg-action-bar.html.twig' with {'whatsapp': hg_whatsapp} only %}{% endif %}
 
 				</div>
 			</div>

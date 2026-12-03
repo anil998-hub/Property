@@ -23,16 +23,14 @@ elements: |-
     '#type': tel
     '#title': 'Mobile Number'
     '#required': true
-    '#pattern': '(\+91|0)?[0-9]{10}'
-    '#pattern_error': 'Please enter only numbers (0-9).'
+    '#pattern': '^(\+?91[\s\-]?|0)?[6-9][0-9]{4}[\s\-]?[0-9]{5}$'
+    '#pattern_error': 'Please enter a valid 10-digit Indian mobile number, e.g. 98765 43210.'
   message:
     '#type': textarea
-    '#title': message
-    '#required': true
-    '#counter_type': character
-    '#counter_minimum': 20
-    '#counter_maximum': 80
-    '#counter_maximum_message': '20-80 words'
+    '#title': 'Message (optional)'
+    '#placeholder': 'e.g. Is it still available? When can I visit?'
+    '#rows': 3
+    '#maxlength': 1000
   timeline:
     '#type': select
     '#title': 'When do you plan to buy?'
@@ -141,6 +139,7 @@ settings:
   form_access_denied_message: ''
   form_access_denied_attributes: {  }
   form_file_limit: ''
+  form_file_limit_message: ''
   form_attributes: {  }
   form_method: ''
   form_action: ''
@@ -204,12 +203,12 @@ settings:
   draft_loaded_message: ''
   draft_pending_single_message: ''
   draft_pending_multiple_message: ''
-  confirmation_type: message
+  confirmation_type: inline
   confirmation_url: ''
   confirmation_title: ''
-  confirmation_message: '<div class="alert alert-success"><h4>Thank you for your interest!</h4><p>Your inquiry about <strong>[webform_submission:values:property_title]</strong> has been sent.</p><p>An agent will contact you within 24 hours.</p></div>'
+  confirmation_message: '<div class="hg-enquiry-thanks" role="status"><h3>Thank you, we have your enquiry</h3><p>Your enquiry about <strong>[webform_submission:values:property_title]</strong> has been sent. We will contact you within 24 hours.</p><p>In a hurry? <a href="tel:+919983605466">Call +91 99836 05466</a></p></div>'
   confirmation_attributes: {  }
-  confirmation_back: true
+  confirmation_back: false
   confirmation_back_label: ''
   confirmation_back_attributes: {  }
   confirmation_exclude_query: false

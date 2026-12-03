@@ -27,8 +27,4 @@
   </div>
 </section>
 
-<nav class="hg-landing-bar" aria-label="{{ 'Contact options'|t }}">
-  <a href="tel:+919983605466"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Call</span></a>
-  <a href="{{ enquiry.whatsapp }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
-  <a href="#enquire" class="hg-landing-bar__primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Enquire</span></a>
-</nav>
+{% include '@property/layout/hg-action-bar.html.twig' with {'whatsapp': enquiry.whatsapp} only %}

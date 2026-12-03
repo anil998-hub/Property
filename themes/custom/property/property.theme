@@ -589,6 +589,11 @@ function property_preprocess_node(&$variables) {
   if ($node->getType() == 'luxury_listings') {
     if (($variables['view_mode'] ?? '') === 'full') {
       property_listing_structured_data($variables);
+      // Phone bar (Call / WhatsApp / Enquire): WhatsApp names the property.
+      $sold = $node->hasField('field_sold_on') && !$node->get('field_sold_on')->isEmpty();
+      $title = trim(strip_tags($node->label()));
+      $variables['hg_whatsapp'] = 'https://wa.me/919983605466?text=' . rawurlencode(($sold ? 'Hi, I saw "' . $title . '" (sold). Do you have something similar? ' : 'Hi, I am interested in ' . $title . '. ') . $node->toUrl('canonical', ['absolute' => TRUE])->toString());
+      $variables['#attached']['library'][] = 'property/action-bar';
     }
     // Get related properties (also change when another listing is sold).
     $variables['#cache']['tags'][] = 'node_list:luxury_listings';

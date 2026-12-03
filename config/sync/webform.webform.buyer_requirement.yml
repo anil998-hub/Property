@@ -24,8 +24,8 @@ elements: |-
     '#title': 'Mobile number'
     '#required': true
     '#placeholder': '10-digit mobile number'
-    '#pattern': '^(\+91[\-\s]?|0)?[6-9][0-9]{9}$'
-    '#pattern_error': 'Please enter a valid 10-digit Indian mobile number.'
+    '#pattern': '^(\+?91[\s\-]?|0)?[6-9][0-9]{4}[\s\-]?[0-9]{5}$'
+    '#pattern_error': 'Please enter a valid 10-digit Indian mobile number, e.g. 98765 43210.'
   email:
     '#type': email
     '#title': Email

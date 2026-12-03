@@ -84,47 +84,6 @@
   .hg-landing__enquiry .hg-contact__title { font-size: 28px; }
 }
 
-/* Mobile action bar: replaces the floating WhatsApp / call circles on
-   landing pages so they do not cover the form. */
-.hg-landing-bar { display: none; }
-@media (max-width: 767px) {
-  .hg-landing-bar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 999;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1.3fr;
-    background: #fff;
-    border-top: 1px solid var(--Line, #ececec);
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, .08);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  .hg-landing-bar a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-height: 58px;
-    color: var(--Heading, #2c2e33);
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .hg-landing-bar a i { font-size: 18px; }
-  .hg-landing-bar a .fa-whatsapp { color: #25d366; }
-  .hg-landing-bar .hg-landing-bar__primary {
-    background: var(--Primary, #f1913d);
-    color: #fff;
-  }
-  body:has(.hg-landing-bar) .contact-float-right { display: none; }
-  body:has(.hg-landing-bar) { padding-bottom: 58px; }
-  /* Keep the cookie banner above the bar. */
-  body:has(.hg-landing-bar) .hg-consent { bottom: 70px; }
-}
-
 /* contact.css shows the form card first on phones (contact page); here the
    heading and call buttons come first. */
 .hg-landing__enquiry .hg-landing__form {

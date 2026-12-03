@@ -71,3 +71,12 @@ landing:
       css/landing.css: {}
   dependencies:
     - property/contact-page
+    - property/action-bar
+
+action-bar:
+  version: 1.x
+  css:
+    theme:
+      css/action-bar.css: {}
+  dependencies:
+    - property/global-styling
