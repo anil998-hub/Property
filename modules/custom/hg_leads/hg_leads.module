@@ -219,13 +219,39 @@ function hg_leads_mail_alter(array &$message) {
 }
 
 /**
+ * Whether a listing is marked as sold (field_sold_on).
+ */
+function hg_leads_listing_sold(\Drupal\node\NodeInterface $node): bool {
+  return $node->hasField('field_sold_on') && !$node->get('field_sold_on')->isEmpty();
+}
+
+/**
+ * Implements hook_views_query_alter().
+ *
+ * Sold listings are left out of every public listing view and search. Their
+ * own pages stay (links and search results keep working).
+ */
+function hg_leads_views_query_alter(\Drupal\views\ViewExecutable $view, \Drupal\views\Plugin\views\query\QueryPluginBase $query) {
+  $views = ['dream_apartment', 'property', 'property_details', 'property_location', 'house', 'flats', 'site_search', 'properties'];
+  if (!in_array($view->id(), $views, TRUE) || !$query instanceof \Drupal\views\Plugin\views\query\Sql) {
+    return;
+  }
+  // The field is added by config:import, after the code.
+  if (!isset(\Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node')['field_sold_on'])) {
+    return;
+  }
+  $sold = \Drupal::database()->select('node__field_sold_on', 'hg_sold')->fields('hg_sold', ['entity_id'])->condition('hg_sold.deleted', 0);
+  $query->addWhere(0, 'node_field_data.nid', $sold, 'NOT IN');
+}
+
+/**
  * Whether a listing's featured period (field_featured) includes today.
  *
  * Featured listings are "sticky" (core flag), which every listing view sorts
  * first and which the card templates use for the "Featured" badge.
  */
 function hg_leads_listing_in_featured_period(\Drupal\node\NodeInterface $node, ?string $today = NULL): bool {
-  if ($node->bundle() !== 'luxury_listings' || !$node->hasField('field_featured') || $node->get('field_featured')->isEmpty()) {
+  if ($node->bundle() !== 'luxury_listings' || !$node->hasField('field_featured') || $node->get('field_featured')->isEmpty() || hg_leads_listing_sold($node)) {
     return FALSE;
   }
   $today ??= (new \DateTimeImmutable('now', new \DateTimeZone(date_default_timezone_get())))->format('Y-m-d');
@@ -246,6 +272,11 @@ function hg_leads_node_presave(\Drupal\node\NodeInterface $node) {
     return;
   }
   $original = $node->isNew() ? NULL : (method_exists($node, 'getOriginal') ? $node->getOriginal() : ($node->original ?? NULL));
+  // A sold listing is never featured.
+  if (hg_leads_listing_sold($node)) {
+    $node->setSticky(FALSE);
+    return;
+  }
   // Has a period now, or had one that was just removed (featured ends).
   if (!$node->get('field_featured')->isEmpty() || ($original && !$original->get('field_featured')->isEmpty())) {
     $node->setSticky(hg_leads_listing_in_featured_period($node));

@@ -44,16 +44,26 @@ function _property_term_counts(): array {
   if ($counts === NULL) {
     $counts = [];
     foreach (_property_vocabulary_terms('property')['tree'] as $term_data) {
-      $counts[$term_data->tid] = (int) \Drupal::entityQuery('node')
+      $query = \Drupal::entityQuery('node')
         ->accessCheck(FALSE)
         ->condition('type', 'luxury_listings')
         ->condition('status', 1)
-        ->condition('field_properties.target_id', $term_data->tid)
-        ->count()
-        ->execute();
+        ->condition('field_properties.target_id', $term_data->tid);
+      if (_property_has_sold_field()) {
+        $query->notExists('field_sold_on');
+      }
+      $counts[$term_data->tid] = (int) $query->count()->execute();
     }
   }
   return $counts;
+}
+
+/**
+ * Whether listings have the "Sold on" field (added by config:import, after
+ * the code).
+ */
+function _property_has_sold_field(): bool {
+  return isset(\Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node')['field_sold_on']);
 }
 
 /**
@@ -465,7 +475,8 @@ function property_preprocess_node(&$variables) {
   }
 
   if ($node->getType() == 'luxury_listings') {
-    // Get related properties
+    // Get related properties (also change when another listing is sold).
+    $variables['#cache']['tags'][] = 'node_list:luxury_listings';
     $related_properties = property_get_related_properties($node, 6);
     
     if (!empty($related_properties)) {
@@ -738,6 +749,9 @@ function property_get_related_properties($node, $limit = 6) {
     ->condition('field_properties', $term_ids, 'IN')
     ->sort('created', 'DESC')
     ->range(0, $limit);
+  if (_property_has_sold_field()) {
+    $query->notExists('field_sold_on');
+  }
   
   $nids = $query->execute();
   
@@ -908,7 +922,11 @@ function _property_listing_cards(array $listings, array &$cache_tags): array {
     if (!$listing->isPublished() || !$listing->access('view')) {
       continue;
     }
+    // Also for sold listings: the page must change when one is sold or unsold.
     $cache_tags = array_merge($cache_tags, $listing->getCacheTags());
+    if ($listing->hasField('field_sold_on') && !$listing->get('field_sold_on')->isEmpty()) {
+      continue;
+    }
     $image = NULL;
     if (!$listing->get('field_image')->isEmpty() && ($file = $listing->get('field_image')->entity)) {
       $image = [

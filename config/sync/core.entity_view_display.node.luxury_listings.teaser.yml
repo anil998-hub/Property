@@ -28,6 +28,7 @@ dependencies:
     - field.field.node.luxury_listings.field_real_time_seos
     - field.field.node.luxury_listings.field_rera_number
     - field.field.node.luxury_listings.field_rooms
+    - field.field.node.luxury_listings.field_sold_on
     - field.field.node.luxury_listings.field_sqft
     - field.field.node.luxury_listings.field_trade
     - field.field.node.luxury_listings.field_vendor
@@ -90,6 +91,7 @@ hidden:
   field_real_time_seos: true
   field_rera_number: true
   field_rooms: true
+  field_sold_on: true
   field_sqft: true
   field_trade: true
   field_vendor: true

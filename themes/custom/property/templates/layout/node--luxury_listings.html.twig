@@ -357,6 +357,13 @@ document.addEventListener('DOMContentLoaded', function() {
 						<div class="price text-5 fw-6 text-color-heading">{{node.field_money.value|render|striptags|trim}}
 						</div>
 					</div>
+					{% set sold_on = node.field_sold_on.value %}
+					{% if sold_on %}
+						<div class="hg-sold" role="note">
+							<strong>Sold</strong> This property is no longer available.
+							{% if node.field_city.entity %}<a href="{{ path('view.dream_apartment.page_1', {'arg_0': node.field_city.entity.label|lower}) }}">See available property in {{ node.field_city.entity.label }}</a>{% endif %}
+						</div>
+					{% endif %}
 					<div class="info flex justify-between">
 						<div class="feature">
 							<p class="location text-1 flex items-center gap-10">{{ node.body.value|striptags|trim }}</p>
@@ -601,7 +608,7 @@ document.addEventListener('DOMContentLoaded', function() {
 									<p>{{ property }}</p>
 								</li>
 							{% endif %}
-							{% set trade = node.field_trade.entity.label %}
+							{% set trade = node.field_sold_on.value ? 'Sold' : node.field_trade.entity.label %}
 							{% if trade is not empty %}
 								<li class="flex">
 									<p class="fw-6">Status</p>
@@ -623,7 +630,7 @@ document.addEventListener('DOMContentLoaded', function() {
 								</li>
 							{% endif %}
 							{# Set by hand on the Listings page, so it is a real check, not the last save. #}
-							{% if node.field_confirmed.value %}
+							{% if node.field_confirmed.value and not node.field_sold_on.value %}
 								<li class="flex">
 									<p class="fw-6">Details confirmed</p>
 									<p><time datetime="{{ node.field_confirmed.value }}">{{ (node.field_confirmed.value ~ ' 12:00:00')|date('j F Y') }}</time></p>

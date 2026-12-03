@@ -65,3 +65,4 @@ table caption { text-align: left; font-weight: 600; font-size: 1.1em; padding: 1
 .hg-listings__table input.form-text { width: 8.5rem !important; min-height: 2.25rem; }
 .hg-listings__warn { margin: 0 0 4px; padding-left: 1.1em; color: #a51b00; }
 .hg-listings__row--warn td:first-child { border-left: 4px solid #d72222; }
+.hg-listings__row--sold { opacity: .65; }

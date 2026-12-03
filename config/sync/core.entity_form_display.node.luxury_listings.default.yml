@@ -27,6 +27,7 @@ dependencies:
     - field.field.node.luxury_listings.field_real_time_seos
     - field.field.node.luxury_listings.field_rera_number
     - field.field.node.luxury_listings.field_rooms
+    - field.field.node.luxury_listings.field_sold_on
     - field.field.node.luxury_listings.field_sqft
     - field.field.node.luxury_listings.field_trade
     - field.field.node.luxury_listings.field_vendor
@@ -251,6 +252,12 @@ content:
     settings:
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  field_sold_on:
+    type: datetime_default
+    weight: 31
+    region: content
+    settings: {  }
     third_party_settings: {  }
   field_sqft:
     type: string_textfield

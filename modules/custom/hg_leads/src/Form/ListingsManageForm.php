@@ -59,6 +59,7 @@ class ListingsManageForm extends FormBase {
       $header[] = $label;
     }
     $header[] = $this->t('Confirmed');
+    $header[] = $this->t('Sold');
     $table = ['#type' => 'table', '#header' => $header, '#attributes' => ['class' => ['hg-listings__table']], '#tree' => TRUE];
     $complete = $flagged = 0;
     foreach ($nodes as $nid => $node) {
@@ -102,6 +103,17 @@ class ListingsManageForm extends FormBase {
         // Ticked boxes must not come back after saving.
         '#default_value' => 0,
       ];
+      $sold = ListingChecks::value($node, 'field_sold_on');
+      $original['sold'] = $sold;
+      $row['sold'] = [
+        '#type' => 'date',
+        '#title' => $this->t('Sold on: @title', ['@title' => $node->label()]),
+        '#title_display' => 'invisible',
+        '#default_value' => $sold,
+      ];
+      if ($sold !== '') {
+        $row['#attributes']['class'][] = 'hg-listings__row--sold';
+      }
       $row['original'] = ['#type' => 'value', '#value' => $original];
       // Hidden input, not a value: the form is rebuilt on submit, and this must
       // be the revision the person was looking at.
@@ -115,7 +127,7 @@ class ListingsManageForm extends FormBase {
     $form['wrap']['listings'] = $table + ['#parents' => ['listings']];
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = ['#type' => 'submit', '#value' => $this->t('Save changes'), '#button_type' => 'primary'];
-    $form['help'] = ['#markup' => '<p class="hg-report__note">' . $this->t('"To check" compares the price with amounts in the listing text and SEO text: it is a hint, so a base price next to an all-inclusive price can be correct. Tick "Confirmed today" only after checking price and availability with the seller; visitors see that date. Leave the RERA no. empty if the property does not need registration.') . '</p>'];
+    $form['help'] = ['#markup' => '<p class="hg-report__note">' . $this->t('"To check" compares the price with amounts in the listing text and SEO text: it is a hint, so a base price next to an all-inclusive price can be correct. Tick "Confirmed today" only after checking price and availability with the seller; visitors see that date. A sold date takes the listing out of all lists and search; its page stays and says "Sold". Clear the date to undo. Leave the RERA no. empty if the property does not need registration.') . '</p>'];
     return $form;
   }
 
@@ -124,6 +136,10 @@ class ListingsManageForm extends FormBase {
       $from = trim((string) ($v['field_price_from'] ?? ''));
       if ($from !== '' && !preg_match('/^[\d,\s]+$/', $from)) {
         $form_state->setErrorByName("listings][$nid][field_price_from", $this->t('Starting price must be rupees in digits, e.g. 2600000.'));
+      }
+      $sold = trim((string) ($v['sold'] ?? ''));
+      if ($sold !== '' && $sold > date('Y-m-d')) {
+        $form_state->setErrorByName("listings][$nid][sold", $this->t('The sold date cannot be in the future.'));
       }
       if (trim((string) ($v['field_money'] ?? '')) === '' && ($v['original']['field_money'] ?? '') !== '') {
         $form_state->setErrorByName("listings][$nid][field_money", $this->t('The price cannot be emptied here.'));
@@ -146,7 +162,9 @@ class ListingsManageForm extends FormBase {
           $changes[$field] = $value;
         }
       }
-      if (!$changes && empty($v['confirm'])) {
+      $sold = trim((string) ($v['sold'] ?? ''));
+      $sold_changed = $sold !== (string) ($original['sold'] ?? '');
+      if (!$changes && empty($v['confirm']) && !$sold_changed) {
         continue;
       }
       $node = $storage->load($nid);
@@ -171,10 +189,13 @@ class ListingsManageForm extends FormBase {
       if (!empty($v['confirm'])) {
         $node->set('field_confirmed', $this->dateFormatter->format(\Drupal::time()->getRequestTime(), 'custom', 'Y-m-d'));
       }
+      if ($sold_changed && $node->hasField('field_sold_on')) {
+        $node->set('field_sold_on', $sold === '' ? NULL : $sold);
+      }
       $node->setNewRevision(TRUE);
       $node->setRevisionUserId($this->currentUser()->id());
       $node->setRevisionCreationTime(\Drupal::time()->getRequestTime());
-      $node->setRevisionLogMessage('Listings page: ' . implode(', ', array_merge(array_keys($changes), empty($v['confirm']) ? [] : ['confirmed'])));
+      $node->setRevisionLogMessage('Listings page: ' . implode(', ', array_merge(array_keys($changes), empty($v['confirm']) ? [] : ['confirmed'], $sold_changed ? [$sold === '' ? 'not sold' : 'sold'] : [])));
       if ($node->hasField('path')) {
         $node->path->pathauto = 0;
       }

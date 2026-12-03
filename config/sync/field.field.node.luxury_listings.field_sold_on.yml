@@ -1,0 +1,21 @@
+uuid: 9b3f7e67-9a79-47a4-9e98-312febaa76ef
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_sold_on
+    - node.type.luxury_listings
+  module:
+    - datetime
+id: node.luxury_listings.field_sold_on
+field_name: field_sold_on
+entity_type: node
+bundle: luxury_listings
+label: 'Sold on'
+description: 'When set, the listing is taken out of all lists and search, and its page shows "Sold". Keep the listing published so its links keep working.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime
