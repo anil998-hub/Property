@@ -323,3 +323,23 @@ function hg_leads_webform_submission_delete(WebformSubmissionInterface $submissi
     (new \Drupal\hg_leads\LeadStatus(\Drupal::database()))->delete([(int) $submission->id()]);
   }
 }
+
+/**
+ * Implements hook_metatags_alter().
+ *
+ * Listings: the structured data typed by hand into each listing is not
+ * printed. The theme generates it from the listing's fields
+ * (property_listing_structured_data()), so it cannot contradict the page. The
+ * stored values are kept; titles, descriptions and Open Graph are unaffected.
+ */
+function hg_leads_metatags_alter(array &$metatags, array &$context) {
+  $entity = $context['entity'] ?? NULL;
+  if (!$entity instanceof \Drupal\node\NodeInterface || $entity->bundle() !== 'luxury_listings') {
+    return;
+  }
+  foreach (array_keys($metatags) as $name) {
+    if (str_starts_with((string) $name, 'schema_')) {
+      unset($metatags[$name]);
+    }
+  }
+}

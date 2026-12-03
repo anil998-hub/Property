@@ -59,6 +59,118 @@ function _property_term_counts(): array {
 }
 
 /**
+ * Structured data of a listing page, generated from its fields.
+ *
+ * Unknown facts (coordinates, street) are left out rather than guessed.
+ */
+function property_listing_structured_data(array &$variables): void {
+  $node = $variables['node'];
+  $text = static fn(string $field): string => $node->hasField($field) && !$node->get($field)->isEmpty()
+    ? trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', (string) $node->get($field)->value)), ENT_QUOTES | ENT_HTML5))) : '';
+  $home = rtrim(\Drupal\Core\Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString(), '/') . '/';
+  $url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+  $name = trim(preg_replace('/\s+/u', ' ', strip_tags($node->label())));
+  $city = $node->get('field_city')->entity ? $node->get('field_city')->entity->label() : '';
+  $type = $node->get('field_properties')->entity ? $node->get('field_properties')->entity->label() : '';
+  $sold = $text('field_sold_on') !== '';
+
+  // The property. schema.org has no type for plots.
+  $property = ['@type' => ['Apartment' => 'Apartment', 'Villa' => 'House'][$type] ?? 'Place', 'name' => $name];
+  $state = ['Bhiwadi' => 'Rajasthan', 'Tapukara' => 'Rajasthan', 'Dharuhera' => 'Haryana'][$city] ?? '';
+  if ($city !== '') {
+    $property['address'] = array_filter([
+      '@type' => 'PostalAddress',
+      'streetAddress' => $text('field_locality'),
+      'addressLocality' => $city,
+      'addressRegion' => $state,
+      'addressCountry' => 'IN',
+    ]);
+  }
+  if ($property['@type'] !== 'Place') {
+    foreach (['field_beds' => 'numberOfBedrooms', 'field_baths' => 'numberOfBathroomsTotal'] as $field => $key) {
+      if (ctype_digit($text($field))) {
+        $property[$key] = (int) $text($field);
+      }
+    }
+    // Only a single size in square feet ("1605"); ranges are left out.
+    $size = $text('field_sqft');
+    if (ctype_digit($size) && (int) $size <= 10000) {
+      $property['floorSize'] = ['@type' => 'QuantitativeValue', 'value' => (int) $size, 'unitCode' => 'FTK'];
+    }
+  }
+
+  // Images, main one first.
+  $images = [];
+  foreach (['field_image', 'field_city_image'] as $field) {
+    foreach ($node->hasField($field) ? $node->get($field) : [] as $item) {
+      if ($item->entity) {
+        $images[] = \Drupal::service('file_url_generator')->generateAbsoluteString($item->entity->getFileUri());
+      }
+    }
+  }
+  if ($images) {
+    $property['image'] = $images[0];
+  }
+
+  $listing = [
+    '@type' => 'RealEstateListing',
+    '@id' => $url . '#listing',
+    'url' => $url,
+    'name' => $name,
+    'description' => \Drupal\Component\Utility\Unicode::truncate($text('body'), 300, TRUE, TRUE),
+    'image' => array_slice(array_values(array_unique($images)), 0, 6),
+    'datePosted' => date('c', (int) $node->getCreatedTime()),
+    'inLanguage' => 'en-IN',
+    'isPartOf' => ['@id' => $home . '#website'],
+    'provider' => ['@id' => $home . '#organization'],
+    'about' => $property,
+  ];
+  // "From" price in rupees, the same number the budget search uses.
+  $from = (int) $text('field_price_from');
+  if ($from > 0) {
+    $listing['offers'] = [
+      '@type' => 'Offer',
+      'url' => $url,
+      'priceCurrency' => 'INR',
+      'availability' => 'https://schema.org/' . ($sold ? 'SoldOut' : 'InStock'),
+      'seller' => ['@id' => $home . '#organization'],
+    ];
+    // A plot rate or a price range is a lowest price, not the price.
+    if (ctype_digit(preg_replace('/(\d)\.\d+/', '$1', preg_replace('/\s*(lakh|lacs?|cr(ore)?\.?)\s*$/i', '', $text('field_money'))))) {
+      $listing['offers']['price'] = $from;
+    }
+    else {
+      $listing['offers']['priceSpecification'] = ['@type' => 'PriceSpecification', 'minPrice' => $from, 'priceCurrency' => 'INR'];
+    }
+  }
+  $crumbs = [[$home, 'Home']];
+  if ($city !== '') {
+    $crumbs[] = [\Drupal\Core\Url::fromRoute('view.dream_apartment.page_1', ['arg_0' => mb_strtolower($city)], ['absolute' => TRUE])->toString(), 'Property in ' . $city];
+  }
+  $crumbs[] = [$url, $name];
+  $items = [];
+  foreach ($crumbs as $i => [$item, $label]) {
+    $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $label, 'item' => $item];
+  }
+  $graph = ['@context' => 'https://schema.org', '@graph' => [array_filter($listing), ['@type' => 'BreadcrumbList', 'itemListElement' => $items]]];
+  $variables['#attached']['html_head'][] = [
+    [
+      '#type' => 'html_tag',
+      '#tag' => 'script',
+      '#attributes' => ['type' => 'application/ld+json'],
+      '#value' => \Drupal\Core\Render\Markup::create(json_encode($graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)),
+    ],
+    'property_listing_structured_data',
+  ];
+  $variables['#cache']['contexts'][] = 'url.site';
+  foreach (['field_city', 'field_properties'] as $field) {
+    if ($node->get($field)->entity) {
+      $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $node->get($field)->entity->getCacheTags());
+    }
+  }
+}
+
+/**
  * Whether listings have the "Sold on" field (added by config:import, after
  * the code).
  */
@@ -475,6 +587,9 @@ function property_preprocess_node(&$variables) {
   }
 
   if ($node->getType() == 'luxury_listings') {
+    if (($variables['view_mode'] ?? '') === 'full') {
+      property_listing_structured_data($variables);
+    }
     // Get related properties (also change when another listing is sold).
     $variables['#cache']['tags'][] = 'node_list:luxury_listings';
     $related_properties = property_get_related_properties($node, 6);

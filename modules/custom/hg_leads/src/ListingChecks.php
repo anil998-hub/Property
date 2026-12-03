@@ -105,6 +105,8 @@ class ListingChecks {
     if ($node->hasField('field_metatag')) {
       $tags = json_decode((string) $node->get('field_metatag')->value, TRUE);
       if (is_array($tags)) {
+        // Hand-typed structured data is not printed (hg_leads_metatags_alter()).
+        $tags = array_filter($tags, static fn($name) => !str_starts_with((string) $name, 'schema_'), ARRAY_FILTER_USE_KEY);
         array_walk_recursive($tags, static function ($v) use (&$texts) {
           $texts['SEO text'] .= ' ' . $v;
         });
