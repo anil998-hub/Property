@@ -78,7 +78,7 @@
     
     {% if fields.field_sqft.content is not empty %}
     <li class="text-1 flex">
-        <span>{{ fields.field_sqft.content }}</span> {% if not (fields.field_sqft.content|striptags matches '/[a-z]/i') %}Sqft{% endif %}
+        <span>{{ fields.field_sqft.content }}</span> {% if not (fields.field_sqft.content|striptags matches '/sq|ya?r?ds?|gaj|f(ee)?t|acre|bigha/i') %}Sqft{% endif %}
     </li>
     {% endif %}
 </ul>
