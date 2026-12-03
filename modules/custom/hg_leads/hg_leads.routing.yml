@@ -29,3 +29,14 @@ hg_leads.manage:
   options:
     _admin_route: TRUE
     no_cache: TRUE
+
+hg_leads.listings:
+  path: '/admin/listings'
+  defaults:
+    _form: '\Drupal\hg_leads\Form\ListingsManageForm'
+    _title: 'Listings'
+  requirements:
+    _permission: 'edit any luxury_listings content'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE

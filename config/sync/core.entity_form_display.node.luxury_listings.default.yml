@@ -8,6 +8,7 @@ dependencies:
     - field.field.node.luxury_listings.field_beds
     - field.field.node.luxury_listings.field_city
     - field.field.node.luxury_listings.field_city_image
+    - field.field.node.luxury_listings.field_confirmed
     - field.field.node.luxury_listings.field_contact_us
     - field.field.node.luxury_listings.field_deatils
     - field.field.node.luxury_listings.field_description
@@ -33,6 +34,7 @@ dependencies:
     - image.style.thumbnail
     - node.type.luxury_listings
   module:
+    - datetime
     - datetime_range
     - file
     - image
@@ -92,6 +94,12 @@ content:
     settings:
       progress_indicator: throbber
       preview_image_style: thumbnail
+    third_party_settings: {  }
+  field_confirmed:
+    type: datetime_default
+    weight: 30
+    region: content
+    settings: {  }
     third_party_settings: {  }
   field_contact_us:
     type: paragraphs

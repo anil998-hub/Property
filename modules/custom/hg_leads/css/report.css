@@ -55,3 +55,13 @@ table caption { text-align: left; font-weight: 600; font-size: 1.1em; padding: 1
 .hg-leads__table select[name$="[lost_reason]"] { width: 9.5rem !important; }
 .hg-leads__table input[name$="[owner]"] { width: 6rem !important; }
 .hg-leads__table textarea { width: 12rem !important; }
+
+/* Listings page (/admin/listings). */
+.hg-listings__scroll { overflow-x: auto; }
+.hg-listings__table td { vertical-align: top; }
+.hg-listings__table td:first-child { min-width: 12rem; }
+.hg-listings__table td:nth-child(2) { min-width: 14rem; }
+.hg-listings__table .form-item { margin: 0; }
+.hg-listings__table input.form-text { width: 8.5rem !important; min-height: 2.25rem; }
+.hg-listings__warn { margin: 0 0 4px; padding-left: 1.1em; color: #a51b00; }
+.hg-listings__row--warn td:first-child { border-left: 4px solid #d72222; }

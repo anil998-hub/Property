@@ -1,0 +1,21 @@
+uuid: 3961a5c3-83ab-40a2-bbff-ad55ff082307
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_confirmed
+    - node.type.luxury_listings
+  module:
+    - datetime
+id: node.luxury_listings.field_confirmed
+field_name: field_confirmed
+entity_type: node
+bundle: luxury_listings
+label: 'Details confirmed on'
+description: 'Last date the price and availability were confirmed with the seller. Shown on the listing. Leave empty if not confirmed.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

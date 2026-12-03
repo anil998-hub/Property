@@ -11,3 +11,10 @@ hg_leads.manage:
   route_name: hg_leads.manage
   parent: system.admin
   weight: -8
+
+hg_leads.listings:
+  title: 'Listings'
+  description: 'Key details of every listing, what is missing and what to check.'
+  route_name: hg_leads.listings
+  parent: system.admin
+  weight: -7

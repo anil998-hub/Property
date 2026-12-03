@@ -622,6 +622,13 @@ document.addEventListener('DOMContentLoaded', function() {
 									<p>{{ rera }}</p>
 								</li>
 							{% endif %}
+							{# Set by hand on the Listings page, so it is a real check, not the last save. #}
+							{% if node.field_confirmed.value %}
+								<li class="flex">
+									<p class="fw-6">Details confirmed</p>
+									<p><time datetime="{{ node.field_confirmed.value }}">{{ (node.field_confirmed.value ~ ' 12:00:00')|date('j F Y') }}</time></p>
+								</li>
+							{% endif %}
 							{% set list = node.field_list.value|render|striptags|trim %}
 							{% if list is not empty %}
 								<li class="flex">
