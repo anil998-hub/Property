@@ -78,7 +78,7 @@
     
     {% if fields.field_sqft.content is not empty %}
     <li class="text-1 flex">
-        <span>{{ fields.field_sqft.content }}</span> Sqft
+        <span>{{ fields.field_sqft.content }}</span> {% if not (fields.field_sqft.content|striptags matches '/[a-z]/i') %}Sqft{% endif %}
     </li>
     {% endif %}
 </ul>

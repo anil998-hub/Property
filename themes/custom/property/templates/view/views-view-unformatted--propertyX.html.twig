@@ -128,7 +128,7 @@
 							{% set sqft = row.content['#row']._entity.get('field_sqft').value %}
 							{% if sqft is not empty %}
 							<li class="text-1 flex">
-								<span>{{ sqft }}</span>Sqft</li> {% endif %}
+								<span>{{ sqft }}</span> {% if not (sqft|striptags matches '/[a-z]/i') %}Sqft{% endif %}</li> {% endif %}
 						</ul>
 						<div class="bot flex justify-between items-center">
 							{% set money = row.content['#row']._entity.get('field_money').value %}

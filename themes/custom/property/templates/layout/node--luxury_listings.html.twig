@@ -386,7 +386,7 @@ document.addEventListener('DOMContentLoaded', function() {
 								{% if sqft is not empty %}
 									<li class="text-1 flex">
 										<span>{{ sqft }}</span>
-										Sqft
+										{% if not (sqft|striptags matches '/[a-z]/i') %}Sqft{% endif %}
 									</li>
 								{% endif %}
 							</ul>
@@ -467,7 +467,7 @@ document.addEventListener('DOMContentLoaded', function() {
 								</div>
 								<div class="content">
 									<div class="text-4 text-color-default">Land Size:</div>
-									<div class="text-1 text-color-heading">{{ node.field_sqft.value|render|striptags|trim }}SqFt</div>
+									<div class="text-1 text-color-heading">{{ node.field_sqft.value|render|striptags|trim }}{% if not (node.field_sqft.value|render|striptags matches '/[a-z]/i') %} SqFt{% endif %}</div>
 								</div>
 							</div>
 						</div>
@@ -493,8 +493,7 @@ document.addEventListener('DOMContentLoaded', function() {
 									</div>
 									<div class="content">
 										<div class="text-4 text-color-default">Size:</div>
-										<div class="text-1 text-color-heading">{{ bathrooms }}
-											SqFt</div>
+										<div class="text-1 text-color-heading">{{ bathrooms }}{% if not (bathrooms matches '/[a-z]/i') %} SqFt{% endif %}</div>
 									</div>
 								</div>
 							{% endif %}
@@ -554,7 +553,7 @@ document.addEventListener('DOMContentLoaded', function() {
 							{% if sqft is not empty %}
 								<li class="flex">
 									<p class="fw-6">Size</p>
-									<p>{{ sqft }}sqft</p>
+									<p>{{ sqft }}{% if not (sqft|striptags matches '/[a-z]/i') %} sqft{% endif %}</p>
 								</li>
 							{% endif %}
 							{# Growth roadmap week 2: key facts buyers ask for first. Each row shows only when filled in. #}
@@ -779,7 +778,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 												{% if item.sqft is defined and item.sqft.value is defined %}
 													<li class="text-1 flex">
-														<span>{{ item.sqft.value|number_format }}</span>Sqft
+														<span>{{ item.sqft.value|striptags|trim }}</span>{% if not (item.sqft.value|striptags matches '/[a-z]/i') %} Sqft{% endif %}
 													</li>
 												{% endif %}
 											</ul>

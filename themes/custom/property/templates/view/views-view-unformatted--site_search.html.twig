@@ -87,7 +87,7 @@
 												<span>{{ baths }}</span>Baths</li>{% endif %}
 													{% if sqft is not empty %}
 											<li class="text-1 flex">
-												<span>{{ sqft }}</span>Sqft</li>	{% endif %}
+												<span>{{ sqft }}</span> {% if not (sqft|striptags matches '/[a-z]/i') %}Sqft{% endif %}</li>	{% endif %}
 										</ul>
 										<div class="bot flex justify-between items-center">
 											<h5 class="price">{{ money }}</h5>

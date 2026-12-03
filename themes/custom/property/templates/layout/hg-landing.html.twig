@@ -39,7 +39,7 @@
               {% endif %}
               <ul class="meta-list flex">
                 {% if card.beds %}<li class="text-1 flex"><span>{{ card.beds }}</span> BHK</li>{% endif %}
-                {% if card.size %}<li class="text-1 flex"><span>{{ card.size }}</span></li>{% endif %}
+                {% if card.size %}<li class="text-1 flex"><span>{{ card.size }}{% if not (card.size matches '/[a-z]/i') %} sq ft{% endif %}</span></li>{% endif %}
               </ul>
               <div class="bot flex justify-between items-center">
                 <p class="price h5">{{ card.price }}</p>
