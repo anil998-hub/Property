@@ -5,3 +5,31 @@ links:
     path: /
     priority: '1.0'
     changefreq: daily
+  -
+    path: /guides
+    priority: '0.7'
+    changefreq: weekly
+  -
+    path: /property/city/bhiwadi
+    priority: '0.8'
+    changefreq: daily
+  -
+    path: /property/city/dharuhera
+    priority: '0.8'
+    changefreq: daily
+  -
+    path: /property/city/tapukara
+    priority: '0.8'
+    changefreq: daily
+  -
+    path: /contact-us
+    priority: '0.5'
+    changefreq: monthly
+  -
+    path: /list-your-property
+    priority: '0.4'
+    changefreq: monthly
+  -
+    path: /buyer-requirement
+    priority: '0.4'
+    changefreq: monthly
