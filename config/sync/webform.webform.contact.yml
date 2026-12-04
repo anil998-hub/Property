@@ -1,6 +1,6 @@
 uuid: 95d86040-61a2-4512-b02e-35051854f581
 langcode: en-gb
-status: open
+status: closed
 dependencies:
   enforced:
     module:
@@ -79,7 +79,7 @@ settings:
   form_title: source_entity_webform
   form_submit_once: false
   form_open_message: ''
-  form_close_message: ''
+  form_close_message: '<p>This form has moved. Please use our <a href="/contact-us">contact page</a>.</p>'
   form_exception_message: ''
   form_previous_submissions: true
   form_confidential: false
@@ -105,6 +105,7 @@ settings:
   form_access_denied_message: ''
   form_access_denied_attributes: {  }
   form_file_limit: ''
+  form_file_limit_message: ''
   form_attributes: {  }
   form_method: ''
   form_action: ''
@@ -283,6 +284,7 @@ handlers:
       attachments: false
       twig: false
       theme_name: ''
+      langcode: ''
       parameters: {  }
       debug: false
   email_notification:
@@ -320,6 +322,7 @@ handlers:
       attachments: false
       twig: false
       theme_name: ''
+      langcode: ''
       parameters: {  }
       debug: false
 variants: {  }
