@@ -69,6 +69,7 @@
             },
             "file-mapping": {
                 "[web-root]/.htaccess": {
+                    "prepend": "assets/scaffold/htaccess-prepend.txt",
                     "append": "assets/scaffold/htaccess-append.txt"
                 },
                 "[web-root]/robots.txt": {

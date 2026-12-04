@@ -1,0 +1,15 @@
+# SEO: always use https on the live domain. Without this, every page was also
+# served on http:// with an http:// canonical, so Google saw two copies of the
+# site (Search Console: home and city pages "Crawled - currently not indexed").
+# Prepended to Drupal's scaffolded .htaccess via composer.json
+# extra.drupal-scaffold.file-mapping, so it runs before Drupal's front
+# controller rule (OpenLiteSpeed does not re-run rules after it). Local
+# development (localhost) is not affected.
+<IfModule mod_rewrite.c>
+  RewriteEngine on
+  RewriteCond %{HTTP_HOST} ^realestate\.heavengoldinfotech\.com$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{SERVER_PORT} !^443$
+  RewriteRule ^(.*)$ https://realestate.heavengoldinfotech.com/$1 [R=301,L]
+</IfModule>
+
