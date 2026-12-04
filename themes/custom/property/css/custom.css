@@ -98,7 +98,10 @@ display: none;
 .messages-list .messages--error { border-color: #f0c4ba; border-left-color: #a51b00; background: #fdf1ee; }
 .messages-list .messages--warning { border-color: #ecdcab; border-left-color: #a37a00; background: #fffaeb; }
 .messages-list .messages p { margin: 0 0 6px; }
-.messages-list .messages ul { margin: 0; padding-left: 1.2em; list-style: disc; }
+/* The theme hides list bullets, so no bullet indent: one message per line. */
+.messages-list .messages ul { margin: 0; padding: 0; list-style: none; }
+.messages-list .messages li { margin: 0 0 6px; padding: 0; }
+.messages-list .messages li:last-child { margin-bottom: 0; }
 .messages-list .messages a { text-decoration: underline; }
 .messages-list .messages__header, .messages-list .messages__button, .messages-list .messages__close { display: none; }
 .page-title.home01 {

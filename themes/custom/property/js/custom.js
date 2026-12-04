@@ -722,3 +722,29 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 })(jQuery, Drupal, once);
+
+/**
+ * Enquiry forms (AJAX webforms, e.g. on listings): after a submit with errors
+ * or a thank-you, make sure the message box is on screen. Webform scrolls to
+ * the form, but on phones it can stop above the message when the page moved
+ * meanwhile (lazy images, sticky bars), so the buyer did not see why the form
+ * was not sent.
+ */
+(function (Drupal) {
+  Drupal.behaviors.hgShowFormMessages = {
+    attach: function (context) {
+      var boxes = (window.once ? once('hg-form-msg', '.webform-ajax-form-wrapper .messages-list, .webform-ajax-form-wrapper .hg-enquiry-thanks', context) : []);
+      if (!boxes.length || context === document) {
+        return;
+      }
+      var box = boxes[0];
+      // After Webform's scroll animation has finished.
+      setTimeout(function () {
+        var top = box.getBoundingClientRect().top;
+        if (top < 60 || top > window.innerHeight - 120) {
+          window.scrollTo({ top: window.pageYOffset + top - 80, behavior: 'smooth' });
+        }
+      }, 900);
+    }
+  };
+})(Drupal);
