@@ -11,6 +11,7 @@ dependencies:
     - file
     - filter
     - google_analytics
+    - heaven_gold_richa_ai
     - media
     - search
     - shortcut
@@ -33,6 +34,7 @@ permissions:
   - 'search content'
   - 'skip comment approval'
   - 'subscribe to newsletters'
+  - 'use richa ai assistant'
   - 'use text format basic_html'
   - 'use text format webform_default'
   - 'view media'

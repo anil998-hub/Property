@@ -1,0 +1,45 @@
+heaven_gold_richa_ai.settings:
+  type: config_object
+  label: 'Richa AI settings'
+  mapping:
+    enabled:
+      type: boolean
+      label: 'Richa is switched on'
+    provider:
+      type: string
+      label: 'AI provider'
+    model:
+      type: string
+      label: 'AI model'
+    welcome_message:
+      type: text
+      label: 'Welcome message'
+    default_language:
+      type: string
+      label: 'Default language'
+    supported_languages:
+      type: sequence
+      label: 'Supported languages'
+      sequence:
+        type: string
+    max_results:
+      type: integer
+      label: 'Maximum listings per search'
+    rag:
+      type: mapping
+      label: 'Retrieval (RAG)'
+      mapping:
+        enabled:
+          type: boolean
+          label: 'Use retrieval'
+        embedding_model:
+          type: string
+          label: 'Embedding model'
+        bundles:
+          type: sequence
+          label: 'Content types indexed'
+          sequence:
+            type: string
+        top_k:
+          type: integer
+          label: 'Passages per question'

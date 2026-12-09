@@ -1,0 +1,7 @@
+use richa ai assistant:
+  title: 'Use the Richa AI assistant'
+  description: 'Chat with Richa and use her public property search API.'
+administer richa ai:
+  title: 'Administer Richa AI'
+  description: 'Change Richa settings (provider, model, messages).'
+  restrict access: true

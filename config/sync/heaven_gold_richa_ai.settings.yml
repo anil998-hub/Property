@@ -1,0 +1,21 @@
+_core:
+  default_config_hash: WA4d8ZhhsPVRCgefRVQyzOW4Yuf-PJDQf-tbaRKnIsA
+langcode: en-gb
+enabled: false
+provider: openai
+model: ''
+welcome_message: "Hi! I'm Richa, Heaven Gold's AI property assistant. Looking for a plot, flat or villa in Bhiwadi, Tapukara or Dharuhera?"
+default_language: en
+supported_languages:
+  - en
+  - hi
+  - hinglish
+max_results: 5
+rag:
+  enabled: true
+  embedding_model: text-embedding-3-small
+  bundles:
+    - luxury_listings
+    - page
+    - guide
+  top_k: 5

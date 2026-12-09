@@ -1,0 +1,91 @@
+<?php
+
+/**
+ * @file
+ * Install and requirements for the Richa AI assistant.
+ */
+
+use Drupal\heaven_gold_richa_ai\Form\RichaSettingsForm;
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_install().
+ *
+ * Visitors may use Richa (she stays hidden until switched on in settings).
+ */
+function heaven_gold_richa_ai_install() {
+  foreach (['anonymous', 'authenticated'] as $rid) {
+    if ($role = Role::load($rid)) {
+      $role->grantPermission('use richa ai assistant')->save();
+    }
+  }
+  \Drupal::service('heaven_gold_richa_ai.knowledge_indexer')->rebuild();
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function heaven_gold_richa_ai_requirements($phase) {
+  $requirements = [];
+  if ($phase === 'runtime') {
+    $enabled = (bool) \Drupal::config('heaven_gold_richa_ai.settings')->get('enabled');
+    $key = RichaSettingsForm::apiKeyIsSet();
+    $requirements['heaven_gold_richa_ai'] = [
+      'title' => t('Richa AI'),
+      'value' => $enabled ? t('Switched on') : t('Switched off'),
+      'description' => $key ? t('AI provider key is set.') : t('AI provider key is not set: the chat cannot answer until it is (see Configuration » Heaven Gold » Richa AI).'),
+      'severity' => (!$key && $enabled) ? REQUIREMENT_WARNING : REQUIREMENT_INFO,
+    ];
+  }
+  return $requirements;
+}
+
+/**
+ * Implements hook_schema().
+ */
+function heaven_gold_richa_ai_schema() {
+  return ['richa_chunk' => _heaven_gold_richa_ai_chunk_schema()];
+}
+
+/**
+ * Richa's knowledge index: passages of public content (RAG).
+ *
+ * Holds only public site text (no visitor data), so it can always be rebuilt
+ * with `drush richa:index`.
+ */
+function _heaven_gold_richa_ai_chunk_schema(): array {
+  return [
+    'description' => 'Richa AI knowledge passages (RAG) from published content.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'delta' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'source_type' => ['type' => 'varchar', 'length' => 32, 'not null' => TRUE, 'default' => ''],
+      'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+      'url' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+      'text' => ['type' => 'text', 'size' => 'medium', 'not null' => TRUE],
+      'text_hash' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+      'embedding' => ['type' => 'blob', 'size' => 'big', 'not null' => FALSE, 'description' => 'float32 vector, unit length'],
+      'embedding_model' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+      'changed' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['nid' => ['nid'], 'embedding_model' => ['embedding_model']],
+  ];
+}
+
+/**
+ * Create the knowledge index table and RAG settings, and index the content.
+ */
+function heaven_gold_richa_ai_update_10001() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('richa_chunk')) {
+    $schema->createTable('richa_chunk', _heaven_gold_richa_ai_chunk_schema());
+  }
+  $config = \Drupal::configFactory()->getEditable('heaven_gold_richa_ai.settings');
+  if ($config->get('rag') === NULL) {
+    $config->set('rag', ['enabled' => TRUE, 'embedding_model' => 'text-embedding-3-small', 'bundles' => ['luxury_listings', 'page', 'guide'], 'top_k' => 5])->save();
+  }
+  $counts = \Drupal::service('heaven_gold_richa_ai.knowledge_indexer')->rebuild();
+  return t('Knowledge index: @p passages from @n pages.', ['@p' => $counts['passages'], '@n' => $counts['nodes']]);
+}

@@ -1,0 +1,11 @@
+name: 'Richa AI assistant'
+type: module
+description: 'Richa, the AI property consultant of Heaven Gold Real Estate: property search over the published listings, chat (later: voice and avatar).'
+package: Custom
+core_version_requirement: ^10 || ^11
+configure: heaven_gold_richa_ai.settings
+dependencies:
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:image
+  - hg_leads:hg_leads

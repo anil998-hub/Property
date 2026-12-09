@@ -1,0 +1,46 @@
+heaven_gold_richa_ai.admin_heaven_gold:
+  path: '/admin/config/heaven-gold'
+  defaults:
+    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
+    _title: 'Heaven Gold'
+  requirements:
+    _permission: 'administer richa ai'
+
+heaven_gold_richa_ai.settings:
+  path: '/admin/config/heaven-gold/richa-ai'
+  defaults:
+    _form: '\Drupal\heaven_gold_richa_ai\Form\RichaSettingsForm'
+    _title: 'Richa AI'
+  requirements:
+    _permission: 'administer richa ai'
+
+# Public, read-only property search (published, unsold listings only).
+heaven_gold_richa_ai.api_properties:
+  path: '/api/richa/properties'
+  defaults:
+    _controller: '\Drupal\heaven_gold_richa_ai\Controller\PropertyApiController::search'
+  methods: [GET]
+  requirements:
+    _permission: 'use richa ai assistant'
+    _custom_access: '\Drupal\heaven_gold_richa_ai\Controller\PropertyApiController::accessEnabled'
+
+heaven_gold_richa_ai.api_property:
+  path: '/api/richa/properties/{id}'
+  defaults:
+    _controller: '\Drupal\heaven_gold_richa_ai\Controller\PropertyApiController::detail'
+  methods: [GET]
+  requirements:
+    id: '\d+'
+    _permission: 'use richa ai assistant'
+    _custom_access: '\Drupal\heaven_gold_richa_ai\Controller\PropertyApiController::accessEnabled'
+
+# Admin test page: what Richa finds for a question (no AI, nothing stored).
+heaven_gold_richa_ai.test:
+  path: '/admin/config/heaven-gold/richa-ai/test'
+  defaults:
+    _form: '\Drupal\heaven_gold_richa_ai\Form\RichaTestForm'
+    _title: 'Test Richa search'
+  requirements:
+    _permission: 'administer richa ai'
+  options:
+    _admin_route: TRUE

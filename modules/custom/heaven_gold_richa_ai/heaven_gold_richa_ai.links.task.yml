@@ -1,0 +1,9 @@
+heaven_gold_richa_ai.settings_tab:
+  title: 'Settings'
+  route_name: heaven_gold_richa_ai.settings
+  base_route: heaven_gold_richa_ai.settings
+heaven_gold_richa_ai.test_tab:
+  title: 'Test search'
+  route_name: heaven_gold_richa_ai.test
+  base_route: heaven_gold_richa_ai.settings
+  weight: 10

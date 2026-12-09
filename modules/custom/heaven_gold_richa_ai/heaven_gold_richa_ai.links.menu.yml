@@ -1,0 +1,11 @@
+heaven_gold_richa_ai.admin_heaven_gold:
+  title: 'Heaven Gold'
+  description: 'Heaven Gold Real Estate settings.'
+  route_name: heaven_gold_richa_ai.admin_heaven_gold
+  parent: system.admin_config
+  weight: -20
+heaven_gold_richa_ai.settings:
+  title: 'Richa AI'
+  description: 'AI property consultant: switch on/off, AI provider, model and messages.'
+  route_name: heaven_gold_richa_ai.settings
+  parent: heaven_gold_richa_ai.admin_heaven_gold

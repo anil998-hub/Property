@@ -1,0 +1,64 @@
+<?php
+
+/**
+ * @file
+ * Richa AI assistant: keeps the knowledge index (RAG) in step with content.
+ */
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for node.
+ */
+function heaven_gold_richa_ai_node_insert(NodeInterface $node) {
+  _heaven_gold_richa_ai_reindex($node);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for node.
+ */
+function heaven_gold_richa_ai_node_update(NodeInterface $node) {
+  _heaven_gold_richa_ai_reindex($node);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for node.
+ */
+function heaven_gold_richa_ai_node_delete(NodeInterface $node) {
+  try {
+    \Drupal::service('heaven_gold_richa_ai.knowledge_indexer')->removeNode((int) $node->id());
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('heaven_gold_richa_ai')->warning('Index removal failed for node @nid.', ['@nid' => $node->id()]);
+  }
+}
+
+/**
+ * Re-indexes a node after it is saved (passages only, no AI call).
+ *
+ * Embeddings are added by cron, so saving content never waits for the AI
+ * provider and never fails because of it.
+ */
+function _heaven_gold_richa_ai_reindex(NodeInterface $node) {
+  $indexer = \Drupal::service('heaven_gold_richa_ai.knowledge_indexer');
+  if (!in_array($node->bundle(), $indexer->bundles(), TRUE)) {
+    return;
+  }
+  try {
+    $indexer->indexNode((int) $node->id());
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('heaven_gold_richa_ai')->warning('Indexing failed for node @nid: @class.', ['@nid' => $node->id(), '@class' => get_class($e)]);
+  }
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Adds embeddings to new or changed passages (needs the AI key).
+ */
+function heaven_gold_richa_ai_cron() {
+  if (\Drupal::config('heaven_gold_richa_ai.settings')->get('rag.enabled')) {
+    \Drupal::service('heaven_gold_richa_ai.knowledge_indexer')->embedPending(200);
+  }
+}

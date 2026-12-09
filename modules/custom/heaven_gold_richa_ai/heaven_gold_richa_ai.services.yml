@@ -1,0 +1,29 @@
+services:
+  heaven_gold_richa_ai.listing_text:
+    class: Drupal\heaven_gold_richa_ai\Service\ListingTextParser
+  heaven_gold_richa_ai.query_parser:
+    class: Drupal\heaven_gold_richa_ai\Service\QueryParser
+  heaven_gold_richa_ai.property_search:
+    class: Drupal\heaven_gold_richa_ai\Service\PropertySearchService
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@file_url_generator'
+      - '@heaven_gold_richa_ai.listing_text'
+      - '@datetime.time'
+  heaven_gold_richa_ai.chunker:
+    class: Drupal\heaven_gold_richa_ai\Service\ContentChunker
+  logger.channel.heaven_gold_richa_ai:
+    parent: logger.channel_base
+    arguments: ['heaven_gold_richa_ai']
+  heaven_gold_richa_ai.openai:
+    class: Drupal\heaven_gold_richa_ai\Service\OpenAiClient
+    arguments: ['@http_client', '@config.factory', '@logger.channel.heaven_gold_richa_ai']
+  heaven_gold_richa_ai.knowledge_indexer:
+    class: Drupal\heaven_gold_richa_ai\Service\KnowledgeIndexer
+    arguments: ['@database', '@entity_type.manager', '@heaven_gold_richa_ai.chunker', '@heaven_gold_richa_ai.openai', '@config.factory', '@cache_tags.invalidator', '@datetime.time']
+  heaven_gold_richa_ai.knowledge_retriever:
+    class: Drupal\heaven_gold_richa_ai\Service\KnowledgeRetriever
+    arguments: ['@database', '@entity_type.manager', '@heaven_gold_richa_ai.openai', '@cache.default', '@heaven_gold_richa_ai.transliterator']
+  heaven_gold_richa_ai.transliterator:
+    class: Drupal\heaven_gold_richa_ai\Service\Transliterator
