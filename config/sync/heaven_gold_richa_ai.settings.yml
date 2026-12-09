@@ -1,7 +1,7 @@
 _core:
   default_config_hash: WA4d8ZhhsPVRCgefRVQyzOW4Yuf-PJDQf-tbaRKnIsA
 langcode: en-gb
-enabled: false
+enabled: true
 provider: openai
 model: gpt-4.1
 welcome_message: "Hi! I'm Richa, Heaven Gold's AI property assistant. Looking for a plot, flat or villa in Bhiwadi, Tapukara or Dharuhera?"
