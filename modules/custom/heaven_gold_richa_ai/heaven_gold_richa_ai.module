@@ -58,7 +58,64 @@ function _heaven_gold_richa_ai_reindex(NodeInterface $node) {
  * Adds embeddings to new or changed passages (needs the AI key).
  */
 function heaven_gold_richa_ai_cron() {
+  _heaven_gold_richa_ai_purge_chats();
   if (\Drupal::config('heaven_gold_richa_ai.settings')->get('rag.enabled')) {
     \Drupal::service('heaven_gold_richa_ai.knowledge_indexer')->embedPending(200);
+  }
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Adds the chat window to public pages when Richa is switched on. While she
+ * is off, only administrators see it (to test on the live site).
+ */
+function heaven_gold_richa_ai_page_attachments(array &$attachments) {
+  $config = \Drupal::config('heaven_gold_richa_ai.settings');
+  $account = \Drupal::currentUser();
+  $attachments['#cache']['tags'][] = 'config:heaven_gold_richa_ai.settings';
+  $attachments['#cache']['contexts'][] = 'user.permissions';
+  if (\Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+  $visible = $account->hasPermission('use richa ai assistant') && ($config->get('enabled') || $account->hasPermission('administer richa ai'));
+  if (!$visible) {
+    return;
+  }
+  $photo = NULL;
+  $path = \Drupal::service('extension.list.module')->getPath('heaven_gold_richa_ai') . '/images/richa.jpg';
+  if (file_exists(DRUPAL_ROOT . '/' . $path)) {
+    $photo = \Drupal::service('file_url_generator')->generateString($path) . '?v=' . filemtime(DRUPAL_ROOT . '/' . $path);
+  }
+  $chat = $config->get('chat') ?: [];
+  $attachments['#attached']['library'][] = 'heaven_gold_richa_ai/widget';
+  $attachments['#attached']['drupalSettings']['richa'] = [
+    'start' => \Drupal\Core\Url::fromRoute('heaven_gold_richa_ai.chat_start')->toString(),
+    'chat' => \Drupal\Core\Url::fromRoute('heaven_gold_richa_ai.chat')->toString(),
+    'photo' => $photo,
+    'welcome' => (string) $config->get('welcome_message'),
+    'privacy' => \Drupal\Core\Url::fromUserInput('/privacy-policy')->toString(),
+    'retention' => (int) ($chat['retention_days'] ?? 90),
+    'phone' => (string) ($chat['phone'] ?? ''),
+    'whatsapp' => !empty($chat['whatsapp']) ? 'https://wa.me/' . preg_replace('/\D/', '', $chat['whatsapp']) : '',
+    'testing' => !$config->get('enabled'),
+    'suggestions' => [
+      'Plots in Tapukara under 20 lakh',
+      '2 BHK flats in Bhiwadi',
+      'Nidhivan Plots ka rate kya hai?',
+      'Which projects are ready to move?',
+    ],
+  ];
+}
+
+/**
+ * Deletes chats older than the retention period (runs with cron).
+ */
+function _heaven_gold_richa_ai_purge_chats() {
+  try {
+    \Drupal::service('heaven_gold_richa_ai.conversation_store')->purge();
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('heaven_gold_richa_ai')->warning('Chat purge failed: @class.', ['@class' => get_class($e)]);
   }
 }

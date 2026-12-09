@@ -11,7 +11,7 @@ Module: `modules/custom/heaven_gold_richa_ai` (machine name `heaven_gold_richa_a
 | 0 | Discovery (`RICHA_AI_DISCOVERY.md`) | Done |
 | 1 | Module, settings page, permissions, requirements check | Done (local) |
 | 2 | Property search service + public read-only API | Done (local) |
-| 3 | Chat: OpenAI service, tool calling, widget, rate limiting | Next. Needs API key and Richa photo file |
+| 3 | Chat: OpenAI service, tool calling, widget, rate limiting | Done (local). Photo file still to add |
 | 4 | Leads and site-visit requests via the existing enquiry form | Planned |
 | 5 | Voice | Deferred |
 | 6 | Talking avatar | Deferred |
@@ -45,6 +45,19 @@ Visitor ──> (Phase 3) richa-widget.js ──POST /api/richa/chat──> Chat
 | `Controller\PropertyApiController` | `GET /api/richa/properties`, `GET /api/richa/properties/{id}` |
 | `Form\RichaSettingsForm` | Configuration » Heaven Gold » Richa AI |
 | `heaven_gold_richa_ai.install` | Grants "use richa ai assistant" to visitors; Status report line (key set? switched on?) |
+
+## Chat (Phase 3)
+
+| Class / file | Role |
+|---|---|
+| `Controller\ChatController` | `POST /api/richa/chat/start` (after the visitor accepts the notice) and `POST /api/richa/chat` |
+| `Service\ChatService` | One turn: system prompt + last 12 messages + visitor message → OpenAI Chat Completions with tools; up to 4 tool rounds. Detects the message language and tells the model which one to answer in. Safe fallback text on any provider error |
+| `Service\RichaTools` | Strict tool schemas, re-validated in PHP: `search_properties`, `get_property_details`, `compare_properties`, `search_knowledge`, `contact_sales`. Returns compact facts for the model and cards for the window. Remembers listing ids for follow-ups ("compare the first two") |
+| `Service\ConversationStore` | Tables `richa_conversation` and `richa_message`; random conversation id plus secret token (only its hash is stored); phone numbers and emails masked; purge after `chat.retention_days` (cron) |
+| `js/richa-widget.js`, `css/richa-widget.css` | Floating button above the WhatsApp/Call circles (above the action bar on phone listing pages). Notice and consent, language menu, suggestions, property cards, Call/WhatsApp, new chat. Full screen on phones. All server text escaped; only links to this site, WhatsApp or `tel:` |
+| `heaven_gold_richa_ai_page_attachments()` | Adds the window to public pages when Richa is switched on. While off, only administrators see it, so it can be tested on the live site |
+
+Model: configurable. It was chosen by testing 6 models on the same questions (see `RICHA_AI_TESTING.md`): **gpt-4.1**, average 2.7 s, best language and honesty. Voice and avatar are deferred.
 
 ## Retrieval (RAG)
 

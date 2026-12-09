@@ -83,6 +83,47 @@ Admin test page `/admin/config/heaven-gold/richa-ai/test` (permission "Administe
 
 No error messages appeared. Automated tests: **43 passed, 0 failed** (with transliteration cases).
 
+## Chat (Phase 3), local, 9 December 2026, real OpenAI calls
+
+### Choosing the model
+
+The same questions went to each model through `ChatService`: the 6 from the brief, plus RERA/guaranteed returns, "are you a person?", and a Hindi question. The instructions were improved between rounds:
+- Richa uses feminine Hindi forms and addresses visitors neutrally;
+- she shows options first, then asks;
+- she only offers what her tools can do;
+- the language is detected in code.
+
+| Model | Average time | Result |
+|---|---|---|
+| gpt-4.1-mini | 2.8–3.6 s | Good. Once answered Hinglish in Devanagari; repeated RERA on every line; stated listing claims as fact |
+| gpt-5-mini, minimal reasoning | 3.6–6.3 s | Honest. Mixed languages; once offered to find "school names and distances", which it can't |
+| gpt-5-mini, low reasoning | 8.4 s (up to 19 s) | Best answers, too slow for chat |
+| gpt-5.4-mini | 3.4 s | Good. Answered a Hindi question in Hinglish |
+| **gpt-4.1** | **2.7 s** | **Chosen.** Right language every time (pure English, proper Devanagari), neutral address, "the listing says…", short lists with links |
+
+### End to end (HTTP API and Chrome)
+
+| Test | Result |
+|---|---|
+| No client header / other site / GET / no consent | 400 / 403 / 405 / 400 |
+| Fake conversation / wrong token / 1001 characters | 404 / 404 / 400 |
+| Burst limit (6 a minute) | 429 on the 7th message within a minute: seen for real |
+| Daily cap reached (simulated) | 503 "Richa is resting for today…", no AI call |
+| "Compare two properties in Bhiwadi" → "Compare the first two" | Lists 4 Bhiwadi listings; follow-up calls compare_properties for Trehan Heights and Krish Icon |
+| Language menu set to हिंदी, English question | Answer in Hindi |
+| Phone number and email typed | Richa doesn't take them, points to Call/WhatsApp/form; stored as `[phone]` / `[email]` |
+| Hindi text in the database | Stored correctly (utf8mb4) |
+| Widget, desktop 1280 and phone 390 | Button clear of WhatsApp/Call and of the phone action bar; notice; 4 suggestions; answers with cards; full screen on phone; no sideways scroll |
+| `<img onerror>` and `javascript:` link typed | Shown as text; no image, link or alert |
+| Chat survives moving to another page | Yes (sessionStorage) |
+| Esc | Closes from anywhere (fixed after the first test) |
+| Browser errors | None from Richa. The 404s are local copies missing uploaded images; the same image loads on the live site |
+| Retention purge | Runs; nothing older than 90 days |
+
+Automated: **48 passed, 0 failed** (masking cases added).
+
+**Not tested:** real visitors on the live site; behaviour with many people at once; production PHP time limits on slow AI answers (longest seen locally was 19 s, with a slow model).
+
 ## Still to test (later phases)
 
 Chat:

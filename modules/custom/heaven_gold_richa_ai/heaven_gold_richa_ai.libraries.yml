@@ -1,0 +1,11 @@
+widget:
+  version: 1.0
+  css:
+    component:
+      css/richa-widget.css: {}
+  js:
+    js/richa-widget.js: { attributes: { defer: true } }
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

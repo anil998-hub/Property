@@ -73,4 +73,12 @@ return [
     'तपूकड़ा में १०० गज' => 'tapukara mein 100 gaj',
     'Nidhivan plot' => 'Nidhivan plot',
   ],
+  // Chat storage: contact details masked.
+  'mask' => [
+    'Call me on 98765 43210' => 'Call me on [phone]',
+    '+91-9876543210 or 09876543210' => '[phone] or [phone]',
+    'mail ravi.k@example.co.in' => 'mail [email]',
+    'Plot 100 gaj, budget 2000000' => 'Plot 100 gaj, budget 2000000',
+    'RERA RAJ/P/2024/3105' => 'RERA RAJ/P/2024/3105',
+  ],
 ];

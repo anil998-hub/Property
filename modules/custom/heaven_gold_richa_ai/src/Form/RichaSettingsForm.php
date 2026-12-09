@@ -64,9 +64,79 @@ class RichaSettingsForm extends ConfigFormBase {
     $form['provider']['model'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Model'),
-      '#description' => $this->t('The model name from your OpenAI account. Used from phase 3 (chat).'),
+      '#description' => $this->t('The chat model name from your OpenAI account, e.g. gpt-4.1-mini. The chat does not answer while this is empty.'),
       '#default_value' => $config->get('model'),
       '#maxlength' => 64,
+    ];
+    $chat = $config->get('chat') ?: [];
+    $form['provider']['reasoning_effort'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Reasoning effort'),
+      '#description' => $this->t('Only for reasoning models (e.g. the gpt-5 family). Leave "Not sent" for other models, or the request fails.'),
+      '#options' => ['' => $this->t('Not sent'), 'minimal' => 'minimal', 'low' => 'low', 'medium' => 'medium'],
+      '#default_value' => $chat['reasoning_effort'] ?? '',
+    ];
+    $form['provider']['max_output_tokens'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Maximum answer tokens'),
+      '#min' => 200,
+      '#max' => 8000,
+      '#default_value' => $chat['max_output_tokens'] ?? 1500,
+    ];
+
+    $form['chat'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Chat'),
+      '#open' => TRUE,
+    ];
+    $form['chat']['system_prompt'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Richa\'s instructions'),
+      '#description' => $this->t('Leave empty to use the built-in instructions (shown as the placeholder). They contain the rules that keep Richa honest: facts only from the listings, prices as listed, no promised returns, never confirm a visit.'),
+      '#default_value' => $chat['system_prompt'] ?? '',
+      '#placeholder' => \Drupal\heaven_gold_richa_ai\Service\ChatService::DEFAULT_SYSTEM_PROMPT,
+      '#rows' => 8,
+    ];
+    $form['chat']['phone'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Sales phone'),
+      '#default_value' => $chat['phone'] ?? '',
+      '#maxlength' => 30,
+    ];
+    $form['chat']['whatsapp'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Sales WhatsApp number (with country code, digits only)'),
+      '#default_value' => $chat['whatsapp'] ?? '',
+      '#maxlength' => 20,
+    ];
+    $form['chat']['per_ip_per_hour'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Messages per visitor per hour'),
+      '#min' => 5,
+      '#max' => 500,
+      '#default_value' => $chat['per_ip_per_hour'] ?? 40,
+    ];
+    $form['chat']['max_messages_per_chat'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Messages per chat'),
+      '#min' => 5,
+      '#max' => 200,
+      '#default_value' => $chat['max_messages_per_chat'] ?? 40,
+    ];
+    $form['chat']['daily_cap'] = [
+      '#type' => 'number',
+      '#title' => $this->t('AI answers per day, whole site (cost guard)'),
+      '#min' => 10,
+      '#max' => 100000,
+      '#default_value' => $chat['daily_cap'] ?? 1500,
+    ];
+    $form['chat']['retention_days'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Keep chats for (days)'),
+      '#description' => $this->t('Shown to visitors in the chat notice. Mention it in the privacy policy.'),
+      '#min' => 1,
+      '#max' => 730,
+      '#default_value' => $chat['retention_days'] ?? 90,
     ];
     $form['provider']['key_status'] = [
       '#type' => 'item',
@@ -170,6 +240,15 @@ class RichaSettingsForm extends ConfigFormBase {
       ->set('rag.enabled', (bool) $form_state->getValue('rag_enabled'))
       ->set('rag.embedding_model', trim((string) $form_state->getValue('embedding_model')) ?: 'text-embedding-3-small')
       ->set('rag.top_k', (int) $form_state->getValue('top_k'))
+      ->set('chat.reasoning_effort', (string) $form_state->getValue('reasoning_effort'))
+      ->set('chat.max_output_tokens', (int) $form_state->getValue('max_output_tokens'))
+      ->set('chat.system_prompt', trim((string) $form_state->getValue('system_prompt')))
+      ->set('chat.phone', trim((string) $form_state->getValue('phone')))
+      ->set('chat.whatsapp', preg_replace('/\D/', '', (string) $form_state->getValue('whatsapp')))
+      ->set('chat.per_ip_per_hour', (int) $form_state->getValue('per_ip_per_hour'))
+      ->set('chat.max_messages_per_chat', (int) $form_state->getValue('max_messages_per_chat'))
+      ->set('chat.daily_cap', (int) $form_state->getValue('daily_cap'))
+      ->set('chat.retention_days', (int) $form_state->getValue('retention_days'))
       ->save();
     parent::submitForm($form, $form_state);
   }

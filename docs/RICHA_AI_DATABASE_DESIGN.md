@@ -22,7 +22,16 @@
 
 Indexes: `nid`, `embedding_model`. It contains no visitor data, and `drush richa:index` can rebuild it at any time. Created by the module's install (new sites) or `heaven_gold_richa_ai_update_10001` (sites that already had the module).
 
-## Phase 3 (planned): conversations
+## Phase 3 (built): conversations
+
+Created by module install (new sites) or `heaven_gold_richa_ai_update_10002`. As built:
+- `richa_conversation` stores `token_hash` (sha256 of the browser's secret token), `consent` (time the notice was accepted), `ip_hash` (salted), `page`, `language` and `message_count`.
+- `richa_message` stores `role` = user/assistant/tool; tool rows keep the tool name and arguments in `tool_data`.
+- Assistant rows end with a hidden "[Listings shown in this answer: id …]" note for follow-up questions. It's never sent to the visitor.
+- Phone numbers and emails are replaced by `[phone]` / `[email]` before storage.
+- Cron deletes conversations older than `chat.retention_days` (default 90).
+
+The planned design follows. Column names differ slightly from what was built.
 
 | Table `richa_conversation` | Type | Notes |
 |---|---|---|

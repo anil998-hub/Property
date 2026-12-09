@@ -44,3 +44,26 @@ heaven_gold_richa_ai.test:
     _permission: 'administer richa ai'
   options:
     _admin_route: TRUE
+
+# Chat (POST, JSON). Visitors when Richa is on; administrators for testing.
+heaven_gold_richa_ai.chat_start:
+  path: '/api/richa/chat/start'
+  defaults:
+    _controller: '\Drupal\heaven_gold_richa_ai\Controller\ChatController::start'
+  methods: [POST]
+  requirements:
+    _permission: 'use richa ai assistant'
+    _custom_access: '\Drupal\heaven_gold_richa_ai\Controller\PropertyApiController::accessEnabled'
+  options:
+    no_cache: TRUE
+
+heaven_gold_richa_ai.chat:
+  path: '/api/richa/chat'
+  defaults:
+    _controller: '\Drupal\heaven_gold_richa_ai\Controller\ChatController::message'
+  methods: [POST]
+  requirements:
+    _permission: 'use richa ai assistant'
+    _custom_access: '\Drupal\heaven_gold_richa_ai\Controller\PropertyApiController::accessEnabled'
+  options:
+    no_cache: TRUE

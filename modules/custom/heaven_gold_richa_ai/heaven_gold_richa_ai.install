@@ -44,7 +44,7 @@ function heaven_gold_richa_ai_requirements($phase) {
  * Implements hook_schema().
  */
 function heaven_gold_richa_ai_schema() {
-  return ['richa_chunk' => _heaven_gold_richa_ai_chunk_schema()];
+  return ['richa_chunk' => _heaven_gold_richa_ai_chunk_schema()] + _heaven_gold_richa_ai_chat_schema();
 }
 
 /**
@@ -88,4 +88,82 @@ function heaven_gold_richa_ai_update_10001() {
   }
   $counts = \Drupal::service('heaven_gold_richa_ai.knowledge_indexer')->rebuild();
   return t('Knowledge index: @p passages from @n pages.', ['@p' => $counts['passages'], '@n' => $counts['nodes']]);
+}
+
+/**
+ * Chat conversations and messages (see ConversationStore).
+ *
+ * Contact details are masked before storage; rows are deleted after the
+ * retention period (settings: chat.retention_days).
+ */
+function _heaven_gold_richa_ai_chat_schema(): array {
+  return [
+    'richa_conversation' => [
+      'description' => 'Richa AI chat conversations.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'uuid' => ['type' => 'varchar_ascii', 'length' => 36, 'not null' => TRUE],
+        'token_hash' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE],
+        'consent' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0, 'description' => 'When the visitor accepted the chat notice.'],
+        'ip_hash' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+        'page' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+        'language' => ['type' => 'varchar', 'length' => 12, 'not null' => TRUE, 'default' => ''],
+        'message_count' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'lead_sid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE, 'description' => 'webform_submission.sid (phase 4).'],
+        'created' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'changed' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['uuid' => ['uuid']],
+      'indexes' => ['changed' => ['changed']],
+    ],
+    'richa_message' => [
+      'description' => 'Richa AI chat messages.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'conversation_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'role' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE],
+        'content' => ['type' => 'text', 'size' => 'medium', 'not null' => TRUE],
+        'tool_name' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => FALSE],
+        'tool_data' => ['type' => 'text', 'size' => 'medium', 'not null' => FALSE],
+        'created' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['id'],
+      'indexes' => ['conversation_id' => ['conversation_id']],
+    ],
+  ];
+}
+
+/**
+ * Create the chat tables and chat settings.
+ */
+function heaven_gold_richa_ai_update_10002() {
+  $schema = \Drupal::database()->schema();
+  foreach (_heaven_gold_richa_ai_chat_schema() as $table => $spec) {
+    if (!$schema->tableExists($table)) {
+      $schema->createTable($table, $spec);
+    }
+  }
+  $config = \Drupal::configFactory()->getEditable('heaven_gold_richa_ai.settings');
+  if ($config->get('chat') === NULL) {
+    $config->set('chat', _heaven_gold_richa_ai_chat_defaults())->save();
+  }
+  return t('Richa chat tables and settings created.');
+}
+
+/**
+ * Default chat settings (same as config/install).
+ */
+function _heaven_gold_richa_ai_chat_defaults(): array {
+  return [
+    'system_prompt' => '',
+    'reasoning_effort' => '',
+    'max_output_tokens' => 1500,
+    'phone' => '+91 99836 05466',
+    'whatsapp' => '919983605466',
+    'per_ip_per_hour' => 40,
+    'max_messages_per_chat' => 40,
+    'daily_cap' => 1500,
+    'retention_days' => 90,
+  ];
 }

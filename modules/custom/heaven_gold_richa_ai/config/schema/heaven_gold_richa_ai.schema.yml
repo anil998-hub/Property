@@ -43,3 +43,34 @@ heaven_gold_richa_ai.settings:
         top_k:
           type: integer
           label: 'Passages per question'
+    chat:
+      type: mapping
+      label: 'Chat'
+      mapping:
+        system_prompt:
+          type: text
+          label: 'Instructions (empty = built-in default)'
+        reasoning_effort:
+          type: string
+          label: 'Reasoning effort (reasoning models only)'
+        max_output_tokens:
+          type: integer
+          label: 'Maximum answer tokens'
+        phone:
+          type: string
+          label: 'Sales phone'
+        whatsapp:
+          type: string
+          label: 'Sales WhatsApp number'
+        per_ip_per_hour:
+          type: integer
+          label: 'Messages per visitor per hour'
+        max_messages_per_chat:
+          type: integer
+          label: 'Messages per chat'
+        daily_cap:
+          type: integer
+          label: 'AI answers per day (cost guard)'
+        retention_days:
+          type: integer
+          label: 'Keep chats for (days)'

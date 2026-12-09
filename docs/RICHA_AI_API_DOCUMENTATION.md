@@ -8,7 +8,7 @@ Access needs:
 
 Otherwise the API returns **403**.
 
-Built: the two read-only property endpoints. Planned (not built): `POST /api/richa/chat`, `/leads`, `/site-visits`, and later `/voice/session`, `/avatar/session`.
+Built: the two read-only property endpoints and the chat endpoints. Planned (not built): `/leads` and `/site-visits` (Phase 4, through the existing enquiry form), and later `/voice/session` and `/avatar/session`.
 
 ## GET /api/richa/properties
 
@@ -54,6 +54,43 @@ Example response (shortened):
 ```
 
 Sorting: featured listings first, then lowest starting price.
+
+## POST /api/richa/chat/start and POST /api/richa/chat
+
+Same-site only. Each request needs:
+- `Content-Type: application/json`
+- the header `X-Richa-Client: 1`, which a cross-site page can't send without a refused preflight
+- an `Origin` (or `Referer`) whose host is this site
+
+Not cached.
+
+**Start**, after the visitor accepts the notice:
+
+```json
+{"consent": true, "page": "/nidhivan-plots-residency-tapukara-rajasthan"}
+```
+
+→ `{"conversation": "<uuid>", "token": "<48 hex>", "reply": "<welcome>"}`. The browser keeps both in sessionStorage.
+
+**Message**:
+
+```json
+{"conversation": "<uuid>", "token": "…", "message": "100 gaj plot ka price?", "language": "auto|en|hi|hinglish", "page": "/"}
+```
+
+→ `{"reply": "…", "cards": [{"id", "title", "url", "image", "city", "price", "size"}], "ok": true}`. `ok` is false when the AI failed and the reply is the fallback ("please call or WhatsApp…").
+
+| Error | Status |
+|---|---|
+| Missing header or not JSON | 400 `bad_request` |
+| Other site | 403 `bad_origin` |
+| No consent | 400 `consent_required` |
+| Unknown conversation or wrong token | 404 `no_conversation` |
+| Empty message / over 1000 characters | 400 `empty` / `too_long` |
+| Over 6 messages a minute or `chat.per_ip_per_hour` per IP, or 10 new chats an hour per IP | 429 `rate_limited` |
+| Over `chat.max_messages_per_chat` | 429 `chat_limit` |
+| Over `chat.daily_cap` AI answers today (whole site) | 503 `busy` |
+| Richa switched off (visitors) | 403 |
 
 ## GET /api/richa/properties/{id}
 

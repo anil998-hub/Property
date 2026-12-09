@@ -27,3 +27,12 @@ services:
     arguments: ['@database', '@entity_type.manager', '@heaven_gold_richa_ai.openai', '@cache.default', '@heaven_gold_richa_ai.transliterator']
   heaven_gold_richa_ai.transliterator:
     class: Drupal\heaven_gold_richa_ai\Service\Transliterator
+  heaven_gold_richa_ai.conversation_store:
+    class: Drupal\heaven_gold_richa_ai\Service\ConversationStore
+    arguments: ['@database', '@uuid', '@datetime.time', '@config.factory']
+  heaven_gold_richa_ai.tools:
+    class: Drupal\heaven_gold_richa_ai\Service\RichaTools
+    arguments: ['@heaven_gold_richa_ai.property_search', '@heaven_gold_richa_ai.knowledge_retriever', '@config.factory']
+  heaven_gold_richa_ai.chat:
+    class: Drupal\heaven_gold_richa_ai\Service\ChatService
+    arguments: ['@heaven_gold_richa_ai.openai', '@heaven_gold_richa_ai.tools', '@heaven_gold_richa_ai.query_parser', '@config.factory', '@logger.channel.heaven_gold_richa_ai']

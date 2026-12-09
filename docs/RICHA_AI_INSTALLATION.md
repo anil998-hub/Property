@@ -39,6 +39,18 @@ vendor/bin/drush --uri=https://realestate.heavengoldinfotech.com richa:ask "Is t
 
 After that, cron embeds new or changed passages, and saving content re-indexes it straight away. Embeddings for the whole site cost very little: about 166 passages of 120–200 words each. Check your provider's current price.
 
+## Chat (Phase 3) on a site that already has the module
+
+```bash
+vendor/bin/drush updatedb -y        # creates richa_conversation and richa_message
+vendor/bin/drush config:import -y   # chat settings, model
+vendor/bin/drush cr
+```
+
+While Richa is switched off, only administrators see the chat button, so log in to test on the live site. Before switching her on:
+- update the privacy policy (AI chat processed by OpenAI, stored for `chat.retention_days`);
+- make sure cron runs (it deletes old chats and embeds new content).
+
 ## Settings
 
 Configuration » Heaven Gold » Richa AI (`/admin/config/heaven-gold/richa-ai`, permission "Administer Richa AI"):

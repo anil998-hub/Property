@@ -66,4 +66,8 @@ foreach ($cases['translit'] as $hi => $exp) {
   $got = $tr->toLatin($hi);
   $got === $exp ? $pass++ : ($fail++ || TRUE) && print("FAIL translit \"$hi\": $got\n");
 }
+foreach ($cases['mask'] as $in => $exp) {
+  $got = \Drupal\heaven_gold_richa_ai\Service\ConversationStore::mask($in);
+  $got === $exp ? $pass++ : ($fail++ || TRUE) && print("FAIL mask \"$in\": $got\n");
+}
 echo "RAG: $pass passed, $fail failed (cumulative)\n";

@@ -18,3 +18,14 @@ rag:
     - page
     - guide
   top_k: 5
+# Chat. The AI key is never stored here (settings.local.php).
+chat:
+  system_prompt: ''
+  reasoning_effort: ''
+  max_output_tokens: 1500
+  phone: '+91 99836 05466'
+  whatsapp: '919983605466'
+  per_ip_per_hour: 40
+  max_messages_per_chat: 40
+  daily_cap: 1500
+  retention_days: 90

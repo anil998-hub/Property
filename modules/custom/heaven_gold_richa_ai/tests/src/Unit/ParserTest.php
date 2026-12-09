@@ -127,6 +127,15 @@ class ParserTest extends UnitTestCase {
     }
   }
 
+  /**
+   * Contact details are masked before chats are stored.
+   */
+  public function testMask(): void {
+    foreach (self::cases('mask') as $in => $expected) {
+      $this->assertSame($expected, \Drupal\heaven_gold_richa_ai\Service\ConversationStore::mask($in));
+    }
+  }
+
   public static function priceProvider(): array {
     $out = [];
     foreach (self::cases('price') as $t => $e) {
