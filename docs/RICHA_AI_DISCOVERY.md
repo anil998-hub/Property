@@ -14,7 +14,7 @@ Inspected 8 December 2026 on the local copy (same code and config as production,
 | Web server (production) | OpenLiteSpeed via CyberPanel. Honours `.htaccess` RewriteRule, not FilesMatch |
 | Docroot | Project root. `docs/`, `scripts/`, `assets/` and `*.md` are blocked from the web in `.htaccess` |
 | Config sync | `config/sync` in git. **The repository is public**: no secrets in config or code |
-| Secrets | `settings.production.php` (server) and `settings.local.php` (local, gitignored); `hash_salt` from an environment variable |
+| Secrets | `settings.local.php` (gitignored, loaded on every environment) or environment variables (`hash_salt`). **`settings.production.php` is tracked in the public repository: no secrets there** |
 | Security headers | `seckit` module sets a Content Security Policy (`config/sync/seckit.settings.yml`); same-origin `connect-src` covers Richa's own API |
 | Tests | `core/phpunit.xml.dist` exists, but **PHPUnit is not installed** (no dev Composer packages) |
 
@@ -97,7 +97,7 @@ Standard Drupal entity tables (`node_field_data`, `node__field_*`, `taxonomy_ter
 
 | Item | Needed for | Status |
 |---|---|---|
-| OpenAI API key (paid account) | Phase 3 chat | **Owner to provide**. Goes in `settings.production.php` / `settings.local.php` |
+| OpenAI API key (paid account) | Phase 3 chat | **Owner to provide**. Goes in `sites/default/settings.local.php` (gitignored), never `settings.production.php` |
 | OpenAI model choice | Phase 3 | Owner/developer to choose; configurable |
 | Richa photo as a file | Widget | Sent in chat only; save as `modules/custom/heaven_gold_richa_ai/images/richa.jpg` |
 | Privacy policy update for AI chat (conversation storage, AI processing) | Before switching Richa on | Owner/legal |

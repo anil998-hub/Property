@@ -20,7 +20,9 @@ Richa stays **switched off** after install. Visitors see nothing, and the API an
 Never put the key in configuration, the admin form, JavaScript or git. The repository is public.
 
 ```php
-// sites/default/settings.production.php (server) or settings.local.php (local)
+// sites/default/settings.local.php: on your computer AND on the server.
+// Git ignores this file. Never use settings.production.php: it is in the
+// public repository.
 $settings['richa_ai_openai_api_key'] = 'sk-…';
 ```
 

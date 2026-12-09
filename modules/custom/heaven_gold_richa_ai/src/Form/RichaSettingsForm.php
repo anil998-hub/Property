@@ -73,7 +73,7 @@ class RichaSettingsForm extends ConfigFormBase {
       '#title' => $this->t('API key'),
       '#markup' => self::apiKeyIsSet()
         ? $this->t('Set on the server.')
-        : $this->t('<strong>Not set.</strong> Add <code>$settings[\'richa_ai_openai_api_key\'] = \'…\';</code> to settings.local.php (local) or settings.production.php on the server, never to configuration or git.'),
+        : $this->t('<strong>Not set.</strong> Add <code>$settings[\'richa_ai_openai_api_key\'] = \'…\';</code> to sites/default/settings.local.php (gitignored, on your computer and on the server). Never to settings.production.php (it is in the public repository), configuration or git.'),
     ];
 
     $form['messages'] = [
