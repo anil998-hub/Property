@@ -175,14 +175,54 @@
       // Esc closes the chat wherever the focus is.
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !this.panel.hidden) { this.close(); } });
 
+      // A link in the chat that opens a page of this site minimises the
+      // chat, so the visitor sees that page (the chat is kept and can be
+      // continued from the button). Call and WhatsApp links leave it open.
+      this.log.addEventListener('click', (e) => {
+        const a = e.target.closest('a[href]');
+        if (!a) { return; }
+        let url;
+        try { url = new URL(a.href, window.location.href); } catch (err) { return; }
+        if (url.origin !== window.location.origin) { return; }
+        this.state.open = false;
+        this.state.resume = true;
+        this.save();
+        // Same page (e.g. "#enquire"): just reveal it.
+        if (url.pathname === window.location.pathname) { this.close(false); }
+      });
+
       this.root = el('div', { class: 'richa' }, [this.bubble, this.launcher, this.panel]);
       document.body.appendChild(this.root);
       this.render();
     }
 
     teaser() {
+      // After following a link from the chat: invite to continue.
+      if (this.state.resume && this.state.conversation) {
+        this.bubble.querySelector('.richa-teaser__text').textContent = 'Continue your chat with Richa';
+        this.bubble.hidden = false;
+        return;
+      }
       try { if (sessionStorage.getItem('richa.teaser.hidden')) { return; } } catch (e) { /* ignore */ }
       this.teaserTimer = setTimeout(() => { if (this.panel.hidden) { this.bubble.hidden = false; } }, 4000);
+    }
+
+    // Phones: the chat is full screen, so the page behind must not scroll
+    // (on iPhone it otherwise takes the touch scroll instead of the chat).
+    isPhone() { return window.matchMedia('(max-width: 767px)').matches; }
+
+    lockPage(lock) {
+      const html = document.documentElement;
+      if (lock && this.isPhone() && !html.classList.contains('richa-locked')) {
+        this.lockedY = window.scrollY;
+        html.classList.add('richa-locked');
+        document.body.style.top = -this.lockedY + 'px';
+      }
+      else if (!lock && html.classList.contains('richa-locked')) {
+        html.classList.remove('richa-locked');
+        document.body.style.top = '';
+        window.scrollTo(0, this.lockedY || 0);
+      }
     }
 
     hideTeaser(remember) {
@@ -197,18 +237,23 @@
       this.root.classList.add('is-open');
       this.launcher.setAttribute('aria-expanded', 'true');
       this.state.open = true;
+      this.state.resume = false;
       this.save();
+      this.lockPage(true);
       this.render();
-      if (focus) { (this.state.conversation ? this.input : this.panel.querySelector('.richa-consent__ok')).focus(); }
+      // On phones, focusing the input opens the keyboard over the answers:
+      // only focus it on larger screens.
+      if (focus && !this.isPhone()) { (this.state.conversation ? this.input : this.panel.querySelector('.richa-consent__ok')).focus(); }
     }
 
-    close() {
+    close(focusLauncher = true) {
       this.panel.hidden = true;
       this.root.classList.remove('is-open');
       this.launcher.setAttribute('aria-expanded', 'false');
       this.state.open = false;
       this.save();
-      this.launcher.focus();
+      this.lockPage(false);
+      if (focusLauncher) { this.launcher.focus(); }
     }
 
     reset() {
@@ -261,7 +306,23 @@
       return wrap;
     }
 
-    scroll() { this.log.scrollTop = this.log.scrollHeight; }
+    // Show the start of Richa's latest answer (long answers with cards are
+    // read from the top); otherwise the end of the conversation. Repeated
+    // after images load, which changes the height.
+    scroll() {
+      const place = () => {
+        const msgs = this.log.querySelectorAll('.richa-msg');
+        const last = msgs[msgs.length - 1];
+        if (last && last.classList.contains('richa-msg--assistant') && last.offsetHeight > this.log.clientHeight * 0.6) {
+          this.log.scrollTop = last.offsetTop - this.log.offsetTop - 8;
+        }
+        else {
+          this.log.scrollTop = this.log.scrollHeight;
+        }
+      };
+      requestAnimationFrame(place);
+      this.log.querySelectorAll('img').forEach((img) => { if (!img.complete) { img.addEventListener('load', place, { once: true }); } });
+    }
 
     async post(url, body) {
       const res = await fetch(url, {
@@ -286,7 +347,7 @@
         this.state.messages = [{ role: 'assistant', text: r.data.reply }];
         this.save();
         this.render();
-        this.input.focus();
+        if (!this.isPhone()) { this.input.focus(); }
       }
       catch (e) {
         this.consent.appendChild(el('p', { class: 'richa-error', role: 'alert', text: (e.message && e.message !== 'error' ? e.message : 'Richa is not available right now.') + ' Please call or WhatsApp our team.' }));
@@ -299,6 +360,8 @@
       if (!message || this.busy || !this.state.conversation) { return; }
       this.busy = true;
       this.input.value = '';
+      // Phones: close the keyboard so the answer has the whole screen.
+      if (this.isPhone()) { this.input.blur(); }
       this.input.style.height = 'auto';
       this.state.messages.push({ role: 'user', text: message });
       this.save();
@@ -331,7 +394,8 @@
       this.sendBtn.disabled = false;
       this.save();
       this.render();
-      this.input.focus();
+      // Phones: keep the keyboard closed so the answer is visible.
+      if (!this.isPhone()) { this.input.focus(); }
     }
   }
 })(Drupal, drupalSettings, once);

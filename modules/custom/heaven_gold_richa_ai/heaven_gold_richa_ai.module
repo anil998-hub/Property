@@ -82,10 +82,14 @@ function heaven_gold_richa_ai_page_attachments(array &$attachments) {
   if (!$visible) {
     return;
   }
+  // Richa's approved photo: images/richa.jpg (or .jpeg, .png, .webp).
   $photo = NULL;
-  $path = \Drupal::service('extension.list.module')->getPath('heaven_gold_richa_ai') . '/images/richa.jpg';
-  if (file_exists(DRUPAL_ROOT . '/' . $path)) {
-    $photo = \Drupal::service('file_url_generator')->generateString($path) . '?v=' . filemtime(DRUPAL_ROOT . '/' . $path);
+  $dir = \Drupal::service('extension.list.module')->getPath('heaven_gold_richa_ai') . '/images/';
+  foreach (['richa.jpg', 'richa.jpeg', 'richa.png', 'richa.webp'] as $name) {
+    if (file_exists(DRUPAL_ROOT . '/' . $dir . $name)) {
+      $photo = \Drupal::service('file_url_generator')->generateString($dir . $name) . '?v=' . filemtime(DRUPAL_ROOT . '/' . $dir . $name);
+      break;
+    }
   }
   $chat = $config->get('chat') ?: [];
   $attachments['#attached']['library'][] = 'heaven_gold_richa_ai/widget';
