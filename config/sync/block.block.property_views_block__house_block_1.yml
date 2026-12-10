@@ -1,6 +1,6 @@
 uuid: a7e41eb6-025d-44be-a689-a3ab741483f9
 langcode: en-gb
-status: true
+status: false
 dependencies:
   config:
     - views.view.house

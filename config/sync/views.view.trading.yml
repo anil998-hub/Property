@@ -369,7 +369,7 @@ display:
           exposed: true
           expose:
             operator_id: field_properties_target_id_op
-            label: 'Properties (field_properties)'
+            label: Topic
             description: ''
             use_operator: false
             operator: field_properties_target_id_op
@@ -442,7 +442,7 @@ display:
           plugin_id: text
           empty: false
           content:
-            value: '<p class="text text-center text-1 " data-wow-duration="2s">Looking to spotlight a unique property with expert marketing?<a href="contact-us" class="fw-7">Let’s chat</a></p>'
+            value: '<p class="text text-center text-1 " data-wow-duration="2s">Selling a plot, flat or villa? <a href="/list-your-property" class="fw-7">List your property with us</a></p>'
             format: full_html
           tokenize: false
       display_extenders: {  }
