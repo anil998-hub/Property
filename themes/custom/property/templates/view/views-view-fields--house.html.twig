@@ -70,7 +70,8 @@
 							<i class="icon-bath"></i>Baths<span>{{ fields.field_baths.content }}</span>
 						</div>
 					{% endif %}
-					{% if fields.field_list.content is not empty %}
+					{# "Garage" (field_list) hidden: leftover field of the original theme, values not reliable. #}
+					{% if false %}
 						<div class="text-9 flex">
 							<i class="icon-garage"></i>Garage<span>{{ fields.field_list.content }}</span>
 						</div>

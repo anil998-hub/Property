@@ -366,7 +366,7 @@ document.addEventListener('DOMContentLoaded', function() {
 					{% endif %}
 					<div class="info flex justify-between">
 						<div class="feature">
-							<p class="location text-1 flex items-center gap-10">{{ node.body.value|striptags|trim }}</p>
+							<p class="location text-1 flex items-center gap-10">{# Stored HTML keeps entities (&amp;); tags are stripped, so print once, unescaped. #}{{ node.body.value|striptags|trim|raw }}</p>
 							{# Internal link up to the city page (SEO plan: every listing links to its city). #}
 							{% if node.field_city.entity %}
 								{% set city_name = node.field_city.entity.label %}
@@ -433,7 +433,8 @@ document.addEventListener('DOMContentLoaded', function() {
 					</div>
 					<div class="info-detail">
 						<div class="wrap-box">
-							{% set garages = node.field_list.value|render|striptags|trim %}
+							{# "Garages" (field_list) is hidden: leftover field of the original theme, values not reliable. #}
+							{% set garages = '' %}
 							{% if garages is not empty %}
 								<div class="box-icon">
 									<div class="icons">
@@ -636,7 +637,7 @@ document.addEventListener('DOMContentLoaded', function() {
 									<p><time datetime="{{ node.field_confirmed.value }}">{{ (node.field_confirmed.value ~ ' 12:00:00')|date('j F Y') }}</time></p>
 								</li>
 							{% endif %}
-							{% set list = node.field_list.value|render|striptags|trim %}
+							{% set list = '' %}{# "Garage" hidden, see above. #}
 							{% if list is not empty %}
 								<li class="flex">
 									<p class="fw-6">Garage</p>
@@ -764,7 +765,7 @@ document.addEventListener('DOMContentLoaded', function() {
 											{% if item.body is defined and item.body.value is defined %}
 												<p class="location text-1 line-clamp-1">
 													<i class="icon-location"></i>
-													{{ item.body.value|striptags|slice(0, 150) }}
+													{{ item.body.value|striptags|slice(0, 150)|raw }}
 													{% if item.body.value|length > 150 %}...
 													{% endif %}
 												</p>

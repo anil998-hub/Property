@@ -115,7 +115,7 @@
 						{% set body = row.content['#row']._entity.get('body').value %}
 						<p class="location text-1 line-clamp-1 ">
 							<i class="icon-location"></i>
-							{{ body|render|striptags }}</p>
+							{# See views-view-unformatted--site-search: tags stripped, entities kept. #}{{ body|render|striptags|raw }}</p>
 						<ul class="meta-list flex">
 							{% set beds = row.content['#row']._entity.get('field_beds').value %}
 							{% if beds is not empty %}

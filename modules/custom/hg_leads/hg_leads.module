@@ -91,6 +91,19 @@ function hg_leads_page_attachments(array &$attachments) {
  * count each of them as a lead. Runs after google_tag_page_attachments().
  */
 function hg_leads_page_attachments_alter(array &$attachments) {
+  // /guides with no published guide yet: not indexed (it is also left out
+  // of the menu and the sitemap until the first guide is published).
+  if (\Drupal::routeMatch()->getRouteName() === 'view.guides.page_1') {
+    $attachments['#cache']['tags'][] = 'node_list';
+    if (!hg_leads_has_published_guides()) {
+      foreach ($attachments['#attached']['html_head'] ?? [] as $k => $tag) {
+        if (($tag[0]['#attributes']['name'] ?? '') === 'robots') {
+          unset($attachments['#attached']['html_head'][$k]);
+        }
+      }
+      $attachments['#attached']['html_head'][] = [['#tag' => 'meta', '#attributes' => ['name' => 'robots', 'content' => 'noindex, follow']], 'hg_leads_guides_noindex'];
+    }
+  }
   if (!empty($attachments['#attached']['drupalSettings']['gtag']['events'])) {
     $attachments['#cache']['max-age'] = 0;
   }
@@ -345,6 +358,54 @@ function hg_leads_metatags_alter(array &$metatags, array &$context) {
   foreach (array_keys($metatags) as $name) {
     if (str_starts_with((string) $name, 'schema_')) {
       unset($metatags[$name]);
+    }
+  }
+}
+
+/**
+ * Whether at least one guide is published (/guides has content).
+ */
+function hg_leads_has_published_guides(): bool {
+  $has = &drupal_static(__FUNCTION__);
+  if ($has === NULL) {
+    $has = (bool) \Drupal::entityQuery('node')->accessCheck(FALSE)->condition('type', 'guide')->condition('status', 1)->range(0, 1)->execute();
+  }
+  return $has;
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for menu.
+ *
+ * While no guide is published, /guides is an empty page: its menu link is
+ * hidden (main and mobile menu). It appears by itself with the first guide.
+ */
+function hg_leads_preprocess_menu(array &$variables) {
+  if (!in_array($variables['menu_name'] ?? '', ['main', 'mobile-menu'], TRUE)) {
+    return;
+  }
+  $variables['#cache']['tags'][] = 'node_list';
+  if (hg_leads_has_published_guides()) {
+    return;
+  }
+  foreach ($variables['items'] ?? [] as $key => $item) {
+    if (isset($item['url']) && $item['url'] instanceof \Drupal\Core\Url && $item['url']->isRouted() && $item['url']->getRouteName() === 'view.guides.page_1') {
+      unset($variables['items'][$key]);
+    }
+  }
+}
+
+/**
+ * Implements hook_simple_sitemap_links_alter().
+ *
+ * /guides is left out of the sitemap while it has no published guide.
+ */
+function hg_leads_simple_sitemap_links_alter(array &$links, $sitemap) {
+  if (hg_leads_has_published_guides()) {
+    return;
+  }
+  foreach ($links as $key => $link) {
+    if (isset($link['url']) && preg_match('#/guides/?$#', (string) $link['url'])) {
+      unset($links[$key]);
     }
   }
 }

@@ -4,7 +4,7 @@ status: true
 dependencies: {  }
 _core:
   default_config_hash: wg5cCxB554rXZx4TIzUACcXRXe-VSodwqcq-_QS4Tv0
-name: 'Default newsletter'
+name: 'Property updates'
 id: default
 description: 'This is an example newsletter. Change it.'
 format: plain

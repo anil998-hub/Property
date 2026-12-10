@@ -76,7 +76,7 @@
 										</h5>
 										<p class="location text-1 line-clamp-1 ">
 											<i class="icon-location"></i>
-											{{ body|render|striptags }}</p>
+											{# The body HTML is stored with entities; tags are stripped, so printing it unescaped is safe and shows "&" once. #}{{ body|render|striptags|raw }}</p>
 										<ul class="meta-list flex">
 										{% if beds is not empty %}
 											<li class="text-1 flex">

@@ -58,7 +58,7 @@
 			</h5>
 			<p class="location text-1 line-clamp-1 ">
 				<i class="icon-location"></i>
-				{{ fields.body.content|striptags }}</p>
+				{# Rendered text is already escaped; striptags keeps its entities, so it is not escaped again ("&amp;" showed as "&amp;amp;"). No tags remain. #}{{ fields.body.content|striptags|raw }}</p>
 			<ul class="meta-list flex">
 				{% if fields.field_beds.content is not empty %}
 					<li class="text-1 flex">
