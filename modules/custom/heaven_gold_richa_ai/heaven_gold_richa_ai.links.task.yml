@@ -7,3 +7,8 @@ heaven_gold_richa_ai.test_tab:
   route_name: heaven_gold_richa_ai.test
   base_route: heaven_gold_richa_ai.settings
   weight: 10
+heaven_gold_richa_ai.chats_tab:
+  title: 'Chats'
+  route_name: heaven_gold_richa_ai.conversations
+  base_route: heaven_gold_richa_ai.settings
+  weight: 20

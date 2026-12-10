@@ -15,7 +15,7 @@ Module: `modules/custom/heaven_gold_richa_ai` (machine name `heaven_gold_richa_a
 | 4 | Leads and site-visit requests via the existing enquiry form | Done (local) |
 | 5 | Voice | Deferred |
 | 6 | Talking avatar | Deferred |
-| 7 | Admin conversation view, analytics, hardening | Planned |
+| 7 | Admin conversation view, analytics, hardening | Chat pages done (local); hardening ongoing |
 
 ## Components
 
@@ -75,6 +75,18 @@ Details:
 - **GA4:** the chat window sends `generate_lead` (lead_source `richa_chat`) once. `hg_leads` skips its queued event for these submissions (`drupal_static('hg_leads_skip_ga_event')`).
 - **Safety net:** `ChatService::CONTACT_INTENT` (call me, visit, team se call karwa do, कॉल, विजिट…). If the visitor asks to be contacted and the model ends without a form, one extra round forces `prepare_enquiry`.
 - **Leads page:** shows "Site visit requested: <date>" and "Via Richa chat" under the property (`hg_leads` LeadsReport / LeadsManageForm).
+
+## Admin: Richa chats (Phase 7)
+
+| Page | Purpose |
+|---|---|
+| `/admin/reports/richa` (Reports » Richa chats; also the "Chats" tab) | Totals for the period: chats with a visitor message, visitor messages, leads from chat and conversion %, failed answers, AI answers today / daily cap. Filters: period (7 / 30 days / all), words the visitor wrote, only chats with a lead. List: start time, language, first question (link), messages, page, result (lead HG-…, "form shown, not sent", "asked for contact"). 50 per page |
+| `/admin/reports/richa/{id}` | The chat as bubbles (visitor / Richa), tool steps in between (searched listings, showed the enquiry form with date, lead saved), failed answers marked, the hidden "listings shown" note shown as a small line, link to the lead |
+| `/admin/reports/richa/{id}/delete` | Deletes one chat (privacy requests); the lead is kept; logged with the user name |
+
+- Permission **"View Richa chats"** (restricted). Only the administrator role has it.
+- Everything visitors typed is printed escaped.
+- The Leads page links "Via Richa chat" to the chat when the table exists and the user has the permission.
 
 ## Retrieval (RAG)
 

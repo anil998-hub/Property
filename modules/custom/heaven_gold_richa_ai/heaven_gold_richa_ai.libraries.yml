@@ -9,3 +9,8 @@ widget:
     - core/drupal
     - core/drupalSettings
     - core/once
+admin:
+  version: 1.0
+  css:
+    theme:
+      css/richa-admin.css: {}

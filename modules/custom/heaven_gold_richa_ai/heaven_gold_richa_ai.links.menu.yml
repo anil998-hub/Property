@@ -9,3 +9,9 @@ heaven_gold_richa_ai.settings:
   description: 'AI property consultant: switch on/off, AI provider, model and messages.'
   route_name: heaven_gold_richa_ai.settings
   parent: heaven_gold_richa_ai.admin_heaven_gold
+heaven_gold_richa_ai.conversations:
+  title: 'Richa chats'
+  description: 'What visitors ask Richa, her answers, and which chats became leads.'
+  route_name: heaven_gold_richa_ai.conversations
+  parent: system.admin_reports
+  weight: -9

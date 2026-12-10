@@ -79,3 +79,39 @@ heaven_gold_richa_ai.lead:
     _custom_access: '\Drupal\heaven_gold_richa_ai\Controller\PropertyApiController::accessEnabled'
   options:
     no_cache: TRUE
+
+# Admin: read and delete chats.
+heaven_gold_richa_ai.conversations:
+  path: '/admin/reports/richa'
+  defaults:
+    _controller: '\Drupal\heaven_gold_richa_ai\Controller\ConversationsController::list'
+    _title: 'Richa chats'
+  requirements:
+    _permission: 'view richa conversations'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+heaven_gold_richa_ai.conversation:
+  path: '/admin/reports/richa/{id}'
+  defaults:
+    _controller: '\Drupal\heaven_gold_richa_ai\Controller\ConversationsController::view'
+    _title_callback: '\Drupal\heaven_gold_richa_ai\Controller\ConversationsController::title'
+  requirements:
+    id: '\d+'
+    _permission: 'view richa conversations'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+heaven_gold_richa_ai.conversation_delete:
+  path: '/admin/reports/richa/{id}/delete'
+  defaults:
+    _form: '\Drupal\heaven_gold_richa_ai\Form\ConversationDeleteForm'
+    _title: 'Delete chat'
+  requirements:
+    id: '\d+'
+    _permission: 'view richa conversations'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE

@@ -153,6 +153,25 @@ Bugs found and fixed while testing:
 
 Automated: **58 passed, 0 failed** (contact-intent cases added).
 
+## Admin chat pages (Phase 7), local, 10 December 2026
+
+Test chats were created directly (no AI): normal, with a lead (through the real lead service), failed answer, Hindi, script tag with a phone number, and opened only.
+
+| Test | Result |
+|---|---|
+| Visitor opens list / chat / delete | 403 / 403 / 403 |
+| Totals | 5 chats (opened-only excluded), 1 lead (20%), 1 failed answer, AI answers today |
+| Filters | "Only chats with a lead" → 1; search "Krish" → 1; search "%" doesn't match everything |
+| Chat with lead | Question → searched listings → showed form (site visit 13 Dec, morning) → lead saved (88) → thank-you; link to the lead |
+| Script tag typed by visitor | Shown escaped (`&lt;script&gt;`), never as markup; phone shown as [phone] |
+| Failed answer | Marked "AI failed (provider_error)" |
+| Unknown chat | 404 |
+| Delete chat | Confirmation (lead kept) → chat and messages deleted, logged with user |
+| Leads page | "Via Richa chat" links to the chat |
+| Roles | Only administrator has "View Richa chats" |
+
+Automated: 58 passed, 0 failed.
+
 ## Still to test (later phases)
 
 Chat:

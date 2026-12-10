@@ -5,3 +5,7 @@ administer richa ai:
   title: 'Administer Richa AI'
   description: 'Change Richa settings (provider, model, messages).'
   restrict access: true
+view richa conversations:
+  title: 'View Richa chats'
+  description: 'Read and delete visitors'' chats with Richa (Reports » Richa chats). Chats can contain personal details.'
+  restrict access: true

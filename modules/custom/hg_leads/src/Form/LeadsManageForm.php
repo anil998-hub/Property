@@ -97,6 +97,12 @@ class LeadsManageForm extends FormBase {
     $pager = $query->extend('Drupal\Core\Database\Query\PagerSelectExtender')->limit(self::PER_PAGE);
     $sids = array_map('intval', $pager->execute()->fetchCol());
     $rows = $this->report->loadBySids($sids);
+    // Leads from the Richa chat link to the chat (when the Richa module is
+    // installed and the user may read chats).
+    $chats = [];
+    if ($sids && \Drupal::database()->schema()->tableExists('richa_conversation') && \Drupal::currentUser()->hasPermission('view richa conversations')) {
+      $chats = \Drupal::database()->select('richa_conversation', 'c')->fields('c', ['lead_sid', 'id'])->condition('lead_sid', $sids, 'IN')->execute()->fetchAllKeyed();
+    }
 
     if (!$rows) {
       $form['empty'] = ['#markup' => '<p>' . $this->t('No leads here.') . '</p>'];
@@ -131,7 +137,7 @@ class LeadsManageForm extends FormBase {
       $about = htmlspecialchars(trim(explode('|', $r['property'])[0]) ?: ($labels[$r['webform']] ?? $r['webform']));
       $extra = array_filter([
         !empty($r['visit']) ? $this->t('<strong>Site visit requested: @d</strong>', ['@d' => $r['visit']]) : '',
-        !empty($r['via_richa']) ? $this->t('Via Richa chat') : '',
+        !empty($r['via_richa']) ? (isset($chats[$sid]) ? $this->t('<a href=":url">Via Richa chat</a>', [':url' => Url::fromRoute('heaven_gold_richa_ai.conversation', ['id' => $chats[$sid]])->toString()]) : $this->t('Via Richa chat')) : '',
         $r['timeline'] ? $this->t('Buys: @t', ['@t' => $r['timeline']]) : '',
         in_array('home_loan', $r['partner_help'], TRUE) ? $this->t('Wants home loan') : '',
         in_array('legal_check', $r['partner_help'], TRUE) ? $this->t('Wants legal check') : '',
