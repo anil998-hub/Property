@@ -40,6 +40,11 @@ function hg_leads_webform_submission_insert(WebformSubmissionInterface $submissi
   if ($submission->isDraft() || !isset($events[$webform_id])) {
     return;
   }
+  // Leads from the Richa chat: the chat window sends the GA4 event itself
+  // (this request is JSON, so a queued event would wait for a later page).
+  if (drupal_static('hg_leads_skip_ga_event')) {
+    return;
+  }
   // google_tag's "custom" event plugin sends any name and parameters.
   $contexts = [
     'name' => $events[$webform_id],

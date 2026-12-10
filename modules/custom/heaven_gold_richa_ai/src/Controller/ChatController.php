@@ -7,6 +7,7 @@ use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\State\StateInterface;
 use Drupal\heaven_gold_richa_ai\Service\ChatService;
 use Drupal\heaven_gold_richa_ai\Service\ConversationStore;
+use Drupal\heaven_gold_richa_ai\Service\RichaLeadService;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +31,7 @@ class ChatController extends ControllerBase {
     protected ConversationStore $store,
     protected FloodInterface $flood,
     protected StateInterface $state,
+    protected RichaLeadService $leads,
   ) {}
 
   /**
@@ -41,6 +43,7 @@ class ChatController extends ControllerBase {
       $container->get('heaven_gold_richa_ai.conversation_store'),
       $container->get('flood'),
       $container->get('state'),
+      $container->get('heaven_gold_richa_ai.leads'),
     );
   }
 
@@ -112,7 +115,7 @@ class ChatController extends ControllerBase {
     $page = is_string($data['page'] ?? NULL) ? mb_substr($data['page'], 0, 200) : (string) $conversation['page'];
     $history = $this->store->history((int) $conversation['id'], 12);
 
-    $result = $this->chat->reply($history, $message, $language, $page);
+    $result = $this->chat->reply($history, $message, $language, $page, (int) $conversation['id']);
 
     $this->store->addMessage((int) $conversation['id'], 'user', $message);
     foreach ($result['tools'] ?? [] as $call) {
@@ -129,10 +132,49 @@ class ChatController extends ControllerBase {
     return new JsonResponse([
       'reply' => $result['reply'],
       'cards' => $result['cards'] ?? [],
+      // The enquiry form to show (prepare_enquiry): draft id and summary.
+      'form' => $result['form'] ?? NULL,
       'ok' => !empty($result['ok']),
     ]);
   }
 
+  /**
+   * POST /api/richa/leads: the visitor pressed Send on the enquiry form.
+   *
+   * Name and mobile come from the form in the chat window, never through
+   * the AI. Consent (the tick box) is required.
+   */
+  public function lead(Request $request): JsonResponse {
+    if ($error = $this->checkRequest($request)) {
+      return $error;
+    }
+    $data = json_decode($request->getContent(), TRUE) ?: [];
+    $conversation = $this->store->load((string) ($data['conversation'] ?? ''), (string) ($data['token'] ?? ''));
+    if (!$conversation) {
+      return $this->error('no_conversation', 'This chat has ended. Please start a new chat.', 404);
+    }
+    if (($data['consent'] ?? NULL) !== TRUE) {
+      return new JsonResponse(['status' => 'error', 'field' => 'consent', 'message' => 'Please tick the box so our team may contact you.'], 400);
+    }
+    $ip = (string) $request->getClientIp();
+    // Up to 5 leads an hour per connection. Only sent leads count, so a
+    // visitor correcting a typo is never blocked.
+    if (!$this->flood->isAllowed('richa_ai.lead', 5, 3600, $ip)) {
+      return $this->error('rate_limited', 'Too many requests. Please call or WhatsApp our team.', 429);
+    }
+    $attribution = is_array($data['attribution'] ?? NULL) ? $data['attribution'] : [];
+    $page = is_string($data['page'] ?? NULL) ? $data['page'] : '';
+    $result = $this->leads->submit($conversation, (string) ($data['draft'] ?? ''), (string) ($data['name'] ?? ''), (string) ($data['mobile'] ?? ''), $attribution, $page, $ip);
+
+    if ($result['status'] === 'saved') {
+      $this->flood->register('richa_ai.lead', 3600, $ip);
+    }
+    if ($result['status'] !== 'error') {
+      $this->store->addMessage((int) $conversation['id'], 'tool', '', 'lead_' . $result['status'], ['sid' => $result['sid'] ?? NULL]);
+      $this->store->addMessage((int) $conversation['id'], 'assistant', $result['message']);
+    }
+    return new JsonResponse($result, $result['status'] === 'error' ? 400 : 200);
+  }
   /**
    * Same-site JSON request with the client header, Richa switched on.
    */

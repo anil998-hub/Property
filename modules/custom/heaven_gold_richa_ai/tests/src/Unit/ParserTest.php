@@ -136,6 +136,15 @@ class ParserTest extends UnitTestCase {
     }
   }
 
+  /**
+   * Requests to be contacted or to visit are recognised.
+   */
+  public function testContactIntent(): void {
+    foreach (self::cases('contact_intent') as $msg => $expected) {
+      $this->assertSame($expected, (bool) preg_match(\Drupal\heaven_gold_richa_ai\Service\ChatService::CONTACT_INTENT, $msg), $msg);
+    }
+  }
+
   public static function priceProvider(): array {
     $out = [];
     foreach (self::cases('price') as $t => $e) {

@@ -96,6 +96,7 @@ function heaven_gold_richa_ai_page_attachments(array &$attachments) {
   $attachments['#attached']['drupalSettings']['richa'] = [
     'start' => \Drupal\Core\Url::fromRoute('heaven_gold_richa_ai.chat_start')->toString(),
     'chat' => \Drupal\Core\Url::fromRoute('heaven_gold_richa_ai.chat')->toString(),
+    'lead' => \Drupal\Core\Url::fromRoute('heaven_gold_richa_ai.lead')->toString(),
     'photo' => $photo,
     'welcome' => (string) $config->get('welcome_message'),
     'privacy' => \Drupal\Core\Url::fromUserInput('/privacy-policy')->toString(),

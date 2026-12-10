@@ -130,6 +130,8 @@ class LeadsManageForm extends FormBase {
       }
       $about = htmlspecialchars(trim(explode('|', $r['property'])[0]) ?: ($labels[$r['webform']] ?? $r['webform']));
       $extra = array_filter([
+        !empty($r['visit']) ? $this->t('<strong>Site visit requested: @d</strong>', ['@d' => $r['visit']]) : '',
+        !empty($r['via_richa']) ? $this->t('Via Richa chat') : '',
         $r['timeline'] ? $this->t('Buys: @t', ['@t' => $r['timeline']]) : '',
         in_array('home_loan', $r['partner_help'], TRUE) ? $this->t('Wants home loan') : '',
         in_array('legal_check', $r['partner_help'], TRUE) ? $this->t('Wants legal check') : '',

@@ -81,4 +81,18 @@ return [
     'Plot 100 gaj, budget 2000000' => 'Plot 100 gaj, budget 2000000',
     'RERA RAJ/P/2024/3105' => 'RERA RAJ/P/2024/3105',
   ],
+  // Message => does the visitor ask to be contacted or to visit (the chat
+  // then requires the enquiry form)?
+  'contact_intent' => [
+    'Please ask the team to call me about Krish Icon' => TRUE,
+    'team se call karwa do' => TRUE,
+    'I want to visit Nidhivan on Sunday' => TRUE,
+    'Nidhivan dekhne aana hai, visit book kar do' => TRUE,
+    'मुझे कॉल करें' => TRUE,
+    'साइट विजिट करनी है' => TRUE,
+    'Show plots in Tapukara' => FALSE,
+    'What is the price of Krish Icon?' => FALSE,
+    'Is Nidhivan near a school?' => FALSE,
+    'Should I visit your website later?' => FALSE,
+  ],
 ];

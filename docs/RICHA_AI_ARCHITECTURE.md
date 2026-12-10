@@ -12,7 +12,7 @@ Module: `modules/custom/heaven_gold_richa_ai` (machine name `heaven_gold_richa_a
 | 1 | Module, settings page, permissions, requirements check | Done (local) |
 | 2 | Property search service + public read-only API | Done (local) |
 | 3 | Chat: OpenAI service, tool calling, widget, rate limiting | Done (local). Photo file still to add |
-| 4 | Leads and site-visit requests via the existing enquiry form | Planned |
+| 4 | Leads and site-visit requests via the existing enquiry form | Done (local) |
 | 5 | Voice | Deferred |
 | 6 | Talking avatar | Deferred |
 | 7 | Admin conversation view, analytics, hardening | Planned |
@@ -58,6 +58,23 @@ Visitor ──> (Phase 3) richa-widget.js ──POST /api/richa/chat──> Chat
 | `heaven_gold_richa_ai_page_attachments()` | Adds the window to public pages when Richa is switched on. While off, only administrators see it, so it can be tested on the live site |
 
 Model: configurable. It was chosen by testing 6 models on the same questions (see `RICHA_AI_TESTING.md`): **gpt-4.1**, average 2.7 s, best language and honesty. Voice and avatar are deferred.
+
+## Leads and site visits (Phase 4)
+
+Two steps, so the AI can never send a lead on its own, and contact details never go to the AI provider:
+
+1. **Prepare (AI):** the tool `prepare_enquiry` gets `kind` (enquiry / site_visit), `property_id` (must come from a search), `preferred_date` (today to +60 days), `preferred_time` (morning / afternoon / evening, only if said), `timeline` and a short `note`. `RichaLeadService::prepare()` validates it and keeps a draft for 30 minutes (key/value store `heaven_gold_richa_ai.lead_drafts`).
+2. **Send (visitor):** the chat window shows a form for name and mobile, with a consent tick box. `POST /api/richa/leads` → `RichaLeadService::submit()`:
+   - validates the name, the Indian mobile number (same pattern as the enquiry forms) and the draft;
+   - saves a `property_contact_form` submission: full_name, mobile_number, property_id/title, timeline, page_url, plus the visitor's original source (lead_source, UTM, gclid/fbclid, landing page from `hg_attribution_v1`). The message starts "Sent from the Richa AI chat." and, for a visit, "SITE VISIT REQUEST (pending confirmation): <date>, <time>.";
+   - the listing's vendor routing, the office email, `/admin/leads` and its statuses then work unchanged. A visit stays **New** until the team sets **Visit booked**.
+
+Details:
+- **Duplicates:** the same mobile (last 10 digits), the same property and the same request within 24 hours are not sent again. A different visit date is a new lead.
+- **Rate limit:** 5 sent leads an hour per IP. Typos don't count.
+- **GA4:** the chat window sends `generate_lead` (lead_source `richa_chat`) once. `hg_leads` skips its queued event for these submissions (`drupal_static('hg_leads_skip_ga_event')`).
+- **Safety net:** `ChatService::CONTACT_INTENT` (call me, visit, team se call karwa do, कॉल, विजिट…). If the visitor asks to be contacted and the model ends without a form, one extra round forces `prepare_enquiry`.
+- **Leads page:** shows "Site visit requested: <date>" and "Via Richa chat" under the property (`hg_leads` LeadsReport / LeadsManageForm).
 
 ## Retrieval (RAG)
 

@@ -21,6 +21,8 @@ class LeadsReport {
     'lead_source', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term',
     'gclid', 'fbclid', 'landing_page', 'property_title', 'routed_to',
     'partner_help', 'timeline', 'full_name', 'name', 'mobile_number', 'mobile', 'phone_number',
+    // Read only for the Richa chat labels (via chat, requested site visit).
+    'message',
   ];
 
   /**
@@ -122,6 +124,11 @@ class LeadsReport {
       $row['routed_to'] = $v('routed_to');
       $row['partner_help'] = $row['data']['partner_help'] ?? [];
       $row['timeline'] = self::TIMELINES[$v('timeline')] ?? '';
+      // Leads sent from the Richa AI chat (heaven_gold_richa_ai) start their
+      // message with this line, and site-visit requests carry the date.
+      $message = $v('message');
+      $row['via_richa'] = str_starts_with($message, 'Sent from the Richa AI chat.');
+      $row['visit'] = preg_match('/SITE VISIT REQUEST \(pending confirmation\): ([^\n]+?)\.?(\n|$)/u', $message, $vm) ? $vm[1] : '';
     }
     unset($row);
     // Sales follow-up (Leads page); no row = new.

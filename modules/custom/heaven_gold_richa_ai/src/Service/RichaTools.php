@@ -22,11 +22,46 @@ class RichaTools {
    */
   protected array $cards = [];
 
+  /**
+   * The conversation being answered (for enquiry drafts).
+   */
+  protected int $conversationId = 0;
+
+  /**
+   * The enquiry form to show in the chat window, if prepare_enquiry ran.
+   */
+  protected ?array $form = NULL;
+
   public function __construct(
     protected PropertySearchService $search,
     protected KnowledgeRetriever $knowledge,
     protected ConfigFactoryInterface $configFactory,
+    protected RichaLeadService $leads,
   ) {}
+
+  /**
+   * Sets the conversation for this turn.
+   */
+  /**
+   * Whether an enquiry form was prepared in this turn.
+   */
+  public function formPrepared(): bool {
+    return $this->form !== NULL;
+  }
+
+  public function setConversation(int $id): void {
+    $this->conversationId = $id;
+    $this->form = NULL;
+  }
+
+  /**
+   * The enquiry form prepared in this turn, if any.
+   */
+  public function takeForm(): ?array {
+    $form = $this->form;
+    $this->form = NULL;
+    return $form;
+  }
 
   /**
    * Tool definitions for the OpenAI Chat Completions API (strict mode).
@@ -54,6 +89,14 @@ class RichaTools {
         'query_in_english' => ['type' => 'string', 'description' => 'The question rewritten in short English, e.g. "schools near Nidhivan".'],
         'property_id' => $nullable('integer', 'Limit to one listing, if the question is about one.'),
       ]),
+      $this->fn('prepare_enquiry', 'Prepare an enquiry or a site-visit request to send to the sales team. Call it when the visitor wants to be contacted, to enquire, or to visit a property, once you know the property (and for a visit, the preferred date). The chat window then shows a short form where the visitor enters name and mobile and presses Send. Nothing is sent until they do.', [
+        'kind' => ['type' => 'string', 'enum' => ['enquiry', 'site_visit'], 'description' => 'site_visit to visit a property, otherwise enquiry.'],
+        'property_id' => $nullable('integer', 'The listing id exactly as returned by search_properties or get_property_details in this conversation (never guess an id; search by the project name first). Required for a site visit. Null for a general enquiry.'),
+        'preferred_date' => $nullable('string', 'Site visit date as YYYY-MM-DD (today to 60 days ahead). Work it out from what the visitor says (e.g. "this Sunday") using today\'s date. Null for an enquiry.'),
+        'preferred_time' => $nullable('string', 'Time of day for the visit, only if the visitor said it; otherwise null (the team will agree a time).', ['enum' => ['morning', 'afternoon', 'evening', NULL]]),
+        'timeline' => $nullable('string', 'When the visitor plans to buy, if they said.', ['enum' => ['now', '1_3m', '3_6m', 'exploring', NULL]]),
+        'note' => $nullable('string', 'One short sentence about the requirement for the sales team (budget, size, questions). No names, phone numbers or emails.'),
+      ]),
       $this->fn('contact_sales', 'Phone, WhatsApp and enquiry links of the human sales team. Use when the visitor wants to talk to a person, book a visit, negotiate, or when you cannot answer.', [
         'property_id' => $nullable('integer', 'The listing the visitor is interested in, if any.'),
       ]),
@@ -77,6 +120,7 @@ class RichaTools {
       'compare_properties' => $this->compare($args),
       'search_knowledge' => $this->knowledge($args),
       'contact_sales' => $this->contact($args),
+      'prepare_enquiry' => $this->prepareEnquiry($args),
       default => ['error' => 'Unknown tool.'],
     };
   }
@@ -99,7 +143,9 @@ class RichaTools {
     if ($text !== '' && ($nids = $this->search->findMentionedProjects($text))) {
       $filters['nids'] = $nids;
     }
-    if (!empty($a['cities']) && is_array($a['cities'])) {
+    // A named project is found in any city (the AI may add a city from
+    // earlier in the chat, e.g. Nidhivan is Tapukara, not Bhiwadi).
+    if (empty($filters['nids']) && !empty($a['cities']) && is_array($a['cities'])) {
       $filters['cities'] = array_values(array_intersect($a['cities'], self::CITIES));
     }
     if (isset($a['property_type']) && in_array($a['property_type'], self::TYPES, TRUE)) {
@@ -165,6 +211,22 @@ class RichaTools {
     return [
       'passages' => array_map(fn($p) => ['source' => $p['title'], 'url' => $p['url'], 'type' => $p['source_type'], 'text' => mb_substr($p['text'], 0, 900)], $result['passages']),
       'note' => 'Website text. Listing descriptions are the developer\'s marketing: report them as "the listing says", never as guarantees. If the passages do not answer the question, say you do not have that information.',
+    ];
+  }
+
+  protected function prepareEnquiry(array $a): array {
+    if (!$this->conversationId) {
+      return ['error' => 'Not available here.'];
+    }
+    $result = $this->leads->prepare($this->conversationId, $a);
+    if (isset($result['error'])) {
+      return $result;
+    }
+    $this->form = $result;
+    return [
+      'status' => 'form_shown',
+      'summary' => $result['summary'],
+      'instructions' => 'A form is now shown below your answer. Nothing has been sent yet: never say you have sent, arranged or booked anything. In one or two sentences, ask the visitor to enter their name and mobile number in the form below and press Send. Do not ask for the phone number in the chat. For a site visit, say the team will call to confirm it after they send the form.',
     ];
   }
 

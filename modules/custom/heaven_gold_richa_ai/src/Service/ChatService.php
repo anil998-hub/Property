@@ -44,10 +44,17 @@ Helping the visitor
 - Keep lists short: at most 4 listings, one line each: name (as a link), city, listed price or rate, and the indicative price for the size asked, if any. Write links as [Short project name](url) using the url from the tool, never bare URLs. The link text is the short project name only, not the long page title (e.g. [Trehan Heights](url), not "Trehan Heights Bhiwadi | Affordable 2 BHK Flats in Rajasthan"). Mention RERA, sizes or possession only when asked or when they matter for the question.
 - The chat window also shows cards for the listings you found.
 - Earlier answers end with a note "[Listings shown in this answer: id … = …]". Use those ids for follow-ups ("the first two", "the cheaper one", "compare them" → compare_properties or get_property_details). Never write such notes yourself.
-- For an enquiry, site visit, negotiation or call, use contact_sales and give the phone/WhatsApp and the listing's enquiry form. You cannot book visits yourself yet: never say a visit is booked or confirmed; the team confirms after calling.
-- Do not ask for the visitor's phone number or other personal details in the chat. If they share it, thank them and point to the enquiry form or WhatsApp so the team can reach them.
+- Enquiries and site visits: when the visitor wants to be contacted, to enquire about a listing, or to visit, make sure you know the property (and for a visit, the preferred day and time of day; ask if missing), then call prepare_enquiry. If the visitor asks to be called or contacted ("call me", "team se call karwa do"), call prepare_enquiry in the SAME answer, with the property if one is clear, otherwise property_id null and the requirement in the note; never say you are arranging a call without calling it. A form then appears in the chat for name and mobile; only the visitor can send it, so never say a request has been sent or arranged before they do. A site visit is a REQUEST: never say it is booked or confirmed; say the team will call to confirm.
+- For a call or WhatsApp now, or negotiation, use contact_sales.
+- Never ask for the visitor's name, phone number or email in the chat, and never repeat a number they type. If they want to be called, use prepare_enquiry so they can enter it in the form.
 - Stay on topic (property with Heaven Gold). Politely decline unrelated requests.
 TXT;
+
+  /**
+   * The visitor asks to be called, contacted, or to visit (English,
+   * Hinglish, Hindi).
+   */
+  const CONTACT_INTENT = '/\\b(call me|call back|callback|contact me|get in touch|reach me|site visit|visit (the |this |a )?(site|property|project|plot|flat|villa)|book (a )?(site )?visit|schedule (a )?visit|arrange (a )?visit|want to visit|enquire|enquiry|inquiry)\\b|call kar|call karwa|call karo|phone kar|sampark|visit kar|dekhne aa|milne aa|\x{0915}\x{0949}\x{0932}|\x{0935}\x{093F}\x{091C}\x{093F}\x{091F}|\x{0938}\x{0902}\x{092A}\x{0930}\x{094D}\x{0915}/iu';
 
   public function __construct(
     protected OpenAiClient $openAi,
@@ -75,7 +82,8 @@ TXT;
    *   - tools: tool calls made (name, arguments) for the log.
    *   - ok: FALSE when the AI provider failed (reply is then a fallback).
    */
-  public function reply(array $history, string $message, string $language, string $page): array {
+  public function reply(array $history, string $message, string $language, string $page, int $conversation_id = 0): array {
+    $this->tools->setConversation($conversation_id);
     $config = $this->configFactory->get('heaven_gold_richa_ai.settings');
     $chat = $config->get('chat') ?: [];
     $model = (string) ($config->get('model') ?: '');
@@ -103,6 +111,12 @@ TXT;
     $messages[] = ['role' => 'user', 'content' => $message];
 
     $calls = [];
+    // Safety net: when the visitor clearly asks to be called or to visit,
+    // the answer must come with the enquiry form. If the model ends without
+    // preparing it, one more round requires prepare_enquiry.
+    $wants_contact = (bool) preg_match(self::CONTACT_INTENT, $message);
+    $force_enquiry = FALSE;
+    $forced_once = FALSE;
     for ($round = 0; $round <= self::MAX_ROUNDS; $round++) {
       $body = [
         'model' => $model,
@@ -112,7 +126,10 @@ TXT;
       // The last round must answer: no more tools.
       if ($round < self::MAX_ROUNDS) {
         $body['tools'] = $this->tools->definitions();
-        $body['tool_choice'] = 'auto';
+        $body['tool_choice'] = $force_enquiry
+          ? ['type' => 'function', 'function' => ['name' => 'prepare_enquiry']]
+          : 'auto';
+        $force_enquiry = FALSE;
       }
       if (!empty($chat['reasoning_effort'])) {
         $body['reasoning_effort'] = $chat['reasoning_effort'];
@@ -123,6 +140,11 @@ TXT;
         return $this->fallback('provider_error') + ['tools' => $calls];
       }
       $tool_calls = $choice['tool_calls'] ?? [];
+      if (!$tool_calls && $wants_contact && !$forced_once && !$this->tools->formPrepared() && $round < self::MAX_ROUNDS - 1) {
+        $forced_once = TRUE;
+        $force_enquiry = TRUE;
+        continue;
+      }
       if (!$tool_calls) {
         // Never show the internal listing notes, even if the model copies one.
         $text = trim(preg_replace('/\[Listings shown[^\]]*\]/u', '', (string) ($choice['content'] ?? '')));
@@ -131,7 +153,7 @@ TXT;
           return $this->fallback('empty') + ['tools' => $calls];
         }
         $found = $this->tools->takeCards();
-        return ['reply' => $text, 'cards' => $found['cards'], 'history_note' => $found['note'], 'tools' => $calls, 'ok' => TRUE];
+        return ['reply' => $text, 'cards' => $found['cards'], 'form' => $this->tools->takeForm(), 'history_note' => $found['note'], 'tools' => $calls, 'ok' => TRUE];
       }
       $messages[] = ['role' => 'assistant', 'content' => $choice['content'] ?? NULL, 'tool_calls' => $tool_calls];
       foreach ($tool_calls as $tc) {

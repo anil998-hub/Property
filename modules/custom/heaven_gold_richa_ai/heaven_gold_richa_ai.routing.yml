@@ -67,3 +67,15 @@ heaven_gold_richa_ai.chat:
     _custom_access: '\Drupal\heaven_gold_richa_ai\Controller\PropertyApiController::accessEnabled'
   options:
     no_cache: TRUE
+
+# The visitor sends the enquiry / site-visit form shown in the chat.
+heaven_gold_richa_ai.lead:
+  path: '/api/richa/leads'
+  defaults:
+    _controller: '\Drupal\heaven_gold_richa_ai\Controller\ChatController::lead'
+  methods: [POST]
+  requirements:
+    _permission: 'use richa ai assistant'
+    _custom_access: '\Drupal\heaven_gold_richa_ai\Controller\PropertyApiController::accessEnabled'
+  options:
+    no_cache: TRUE

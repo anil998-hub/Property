@@ -32,7 +32,10 @@ services:
     arguments: ['@database', '@uuid', '@datetime.time', '@config.factory']
   heaven_gold_richa_ai.tools:
     class: Drupal\heaven_gold_richa_ai\Service\RichaTools
-    arguments: ['@heaven_gold_richa_ai.property_search', '@heaven_gold_richa_ai.knowledge_retriever', '@config.factory']
+    arguments: ['@heaven_gold_richa_ai.property_search', '@heaven_gold_richa_ai.knowledge_retriever', '@config.factory', '@heaven_gold_richa_ai.leads']
   heaven_gold_richa_ai.chat:
     class: Drupal\heaven_gold_richa_ai\Service\ChatService
     arguments: ['@heaven_gold_richa_ai.openai', '@heaven_gold_richa_ai.tools', '@heaven_gold_richa_ai.query_parser', '@config.factory', '@logger.channel.heaven_gold_richa_ai']
+  heaven_gold_richa_ai.leads:
+    class: Drupal\heaven_gold_richa_ai\Service\RichaLeadService
+    arguments: ['@database', '@entity_type.manager', '@keyvalue.expirable', '@heaven_gold_richa_ai.property_search', '@datetime.time', '@logger.channel.heaven_gold_richa_ai']

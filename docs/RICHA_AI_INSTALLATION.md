@@ -51,6 +51,10 @@ While Richa is switched off, only administrators see the chat button, so log in 
 - update the privacy policy (AI chat processed by OpenAI, stored for `chat.retention_days`);
 - make sure cron runs (it deletes old chats and embeds new content).
 
+## Leads (Phase 4)
+
+No database or config change. Deploy with `git pull`, then run `vendor/bin/drush php:script scripts/privacy-richa-leads.php` (privacy policy: the chat form), then `drush cr`.
+
 ## Settings
 
 Configuration » Heaven Gold » Richa AI (`/admin/config/heaven-gold/richa-ai`, permission "Administer Richa AI"):

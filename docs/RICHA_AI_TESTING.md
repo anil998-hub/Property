@@ -124,6 +124,35 @@ Automated: **48 passed, 0 failed** (masking cases added).
 
 **Not tested:** real visitors on the live site; behaviour with many people at once; production PHP time limits on slow AI answers (longest seen locally was 19 s, with a slow model).
 
+## Leads and site visits (Phase 4), local, 10 December 2026
+
+| Test | Result |
+|---|---|
+| "I want to visit Nidhivan Plots this Sunday morning" | Form: Nidhivan, Sun 13 Dec 2026, Morning; Richa asks for name and mobile in the form |
+| Bad mobile / no consent / unknown draft / name `<b>` | 400 with field messages |
+| Valid send | Lead saved on `property_contact_form`, linked to the listing (node 23). Attribution kept ("google / organic"; in the browser test "facebook / paid-or-social" with fbclid). Office email sent ("Property enquiry: Nidhivan … (google / organic)") |
+| Same draft sent twice | Second refused (draft used) |
+| Same visit, same mobile ("98765 43210" vs "+91 98765 43210") | Duplicate. A different date is a new lead; an enquiry about the same listing is a new lead |
+| Past date / visit without property / unknown or sold listing | Refused, with instructions for Richa |
+| Phone number in the note | Masked |
+| "team se call karwa do" (general) | Form without property; requirement in the note |
+| Named project while the chat was about another city | Found by name (Nidhivan = Tapukara) |
+| "Call me about Krish Icon" ×3, Hinglish visit, Hindi "कॉल चाहिए" | Form every time (5/5); search first, correct listing id |
+| Browser, phone size | Form checks name, mobile and consent before sending; "✓ Sent" and thank-you; no JS errors |
+| GA4 (real gtag, Google blocked) | One `generate_lead` (lead_source `richa_chat`) |
+| Leads page | "Site visit requested: Tue 15 Dec 2026, Evening (4–7pm) · Via Richa chat"; CSV still 23 columns |
+| Privacy policy script | Updates the chat section; second run does nothing |
+
+Bugs found and fixed while testing:
+- the lead limit counted typos;
+- Richa said "I'm arranging a call" without the form;
+- a named project was searched only in the current city;
+- a guessed listing id with no retry;
+- "I've sent your request" before the visitor had sent anything;
+- an invented visit time.
+
+Automated: **58 passed, 0 failed** (contact-intent cases added).
+
 ## Still to test (later phases)
 
 Chat:

@@ -303,6 +303,7 @@
         });
         wrap.appendChild(cards);
       }
+      if (m.form) { wrap.appendChild(this.leadForm(m)); }
       return wrap;
     }
 
@@ -322,6 +323,65 @@
       };
       requestAnimationFrame(place);
       this.log.querySelectorAll('img').forEach((img) => { if (!img.complete) { img.addEventListener('load', place, { once: true }); } });
+    }
+
+    // Enquiry / site-visit form under Richa's answer. Name and mobile are
+    // sent to our server only (not to the AI). Nothing is sent without
+    // the visitor pressing Send.
+    leadForm(m) {
+      const f = m.form;
+      if (f.done) {
+        return el('p', { class: 'richa-lead__done', text: f.done === 'saved' || f.done === 'duplicate' ? '✓ Sent' : 'This form was replaced by a newer one.' });
+      }
+      const name = el('input', { type: 'text', name: 'name', autocomplete: 'name', maxlength: 80, required: true, class: 'richa-lead__input' });
+      const mobile = el('input', { type: 'tel', name: 'mobile', autocomplete: 'tel', inputmode: 'tel', maxlength: 16, required: true, placeholder: '98765 43210', class: 'richa-lead__input' });
+      const consent = el('input', { type: 'checkbox', name: 'consent', required: true });
+      const error = el('p', { class: 'richa-error', role: 'alert', hidden: true });
+      const send = el('button', { type: 'submit', class: 'richa-lead__send', text: f.kind === 'site_visit' ? 'Send visit request' : 'Send enquiry' });
+      const form = el('form', { class: 'richa-lead', novalidate: true }, [
+        el('ul', { class: 'richa-lead__summary' }, f.summary.map((line, i) => el('li', { class: i === 0 ? 'richa-lead__title' : null, text: line }))),
+        el('label', { class: 'richa-lead__label' }, ['Your name', name]),
+        el('label', { class: 'richa-lead__label' }, ['Mobile number', mobile]),
+        el('label', { class: 'richa-lead__consent' }, [consent, ' I agree that Heaven Gold Real Estate may call or WhatsApp me about this request. ', el('a', { href: this.s.privacy, target: '_blank', text: 'Privacy policy' })]),
+        error,
+        send,
+        el('p', { class: 'richa-lead__note', text: 'Your name and number go directly to our team, not to the AI.' + (f.kind === 'site_visit' ? ' The visit is confirmed by our team by phone.' : '') }),
+      ]);
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        error.hidden = true;
+        const fail = (msg, field) => { error.textContent = msg; error.hidden = false; if (field) { field.focus(); } };
+        if (name.value.trim().length < 2) { return fail('Please enter your name.', name); }
+        if (!/^(\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}$/.test(mobile.value.trim())) { return fail('Please enter a valid 10-digit Indian mobile number, e.g. 98765 43210.', mobile); }
+        if (!consent.checked) { return fail('Please tick the box so our team may contact you.', consent); }
+        send.disabled = true;
+        let attribution = {};
+        try { attribution = JSON.parse(localStorage.getItem('hg_attribution_v1') || '{}') || {}; } catch (err) { /* none */ }
+        try {
+          const r = await this.post(this.s.lead, {
+            conversation: this.state.conversation, token: this.state.token, draft: f.draft,
+            name: name.value.trim(), mobile: mobile.value.trim(), consent: true,
+            attribution: attribution, page: window.location.pathname,
+          });
+          if (r.status === 400 && r.data.field) {
+            send.disabled = false;
+            return fail(r.data.message, { name: name, mobile: mobile, consent: consent }[r.data.field]);
+          }
+          if (!r.ok) { throw new Error(r.data.message || 'error'); }
+          f.done = r.data.status;
+          if (r.data.status === 'saved' && typeof window.gtag === 'function') {
+            window.gtag('event', 'generate_lead', { currency: 'INR', form_id: 'property_contact_form', lead_source: 'richa_chat', lead_type: f.kind });
+          }
+          this.state.messages.push({ role: 'assistant', text: r.data.message });
+          this.save();
+          this.render();
+        }
+        catch (err) {
+          send.disabled = false;
+          fail((err.message && err.message !== 'error' ? err.message : 'Sorry, your request could not be sent.') + (this.s.phone ? ' Please call or WhatsApp ' + this.s.phone + '.' : ''));
+        }
+      });
+      return form;
     }
 
     async post(url, body) {
@@ -384,7 +444,10 @@
           throw new Error(r.data.message || 'This chat has ended.');
         }
         if (!r.ok) { throw new Error(r.data.message || 'Something went wrong.'); }
-        this.state.messages.push({ role: 'assistant', text: r.data.reply, cards: r.data.cards || [], error: !r.data.ok });
+        const form = r.data.form && r.data.form.draft ? { draft: r.data.form.draft, kind: r.data.form.kind, summary: r.data.form.summary || [], done: false } : null;
+        // Only the newest form can be sent.
+        if (form) { this.state.messages.forEach((m) => { if (m.form && !m.form.done) { m.form.done = 'replaced'; } }); }
+        this.state.messages.push({ role: 'assistant', text: r.data.reply, cards: r.data.cards || [], error: !r.data.ok, form: form });
       }
       catch (e) {
         this.state.messages.push({ role: 'assistant', error: true, text: (e.message || 'Something went wrong.') + (this.s.phone ? ' You can also call or WhatsApp ' + this.s.phone + '.' : '') });

@@ -92,6 +92,26 @@ Not cached.
 | Over `chat.daily_cap` AI answers today (whole site) | 503 `busy` |
 | Richa switched off (visitors) | 403 |
 
+## POST /api/richa/leads
+
+Sent by the enquiry form in the chat window. It has the same protection as the chat (JSON, `X-Richa-Client: 1`, same-site Origin, conversation token).
+
+```json
+{"conversation": "<uuid>", "token": "…", "draft": "<16 hex from the chat reply's form>",
+ "name": "Asha Verma", "mobile": "99887 76655", "consent": true,
+ "attribution": {"lead_source": "google / organic", "landing_page": "/…"}, "page": "/…"}
+```
+
+| Result | Status |
+|---|---|
+| `{"status": "saved", "sid": 123, "kind": "site_visit", "message": "Thank you, Asha! …"}` | 200 |
+| `{"status": "duplicate", "sid": 120, "message": "We already have your request from today…"}` | 200 |
+| `{"status": "error", "field": "name" \| "mobile" \| "consent", "message": "…"}` | 400 |
+| Expired or unknown draft | 400 |
+| Over 5 sent leads an hour from one IP | 429 |
+
+The chat reply (`POST /api/richa/chat`) also includes `"form": {"draft", "kind", "summary": ["Site visit request", "Property: …", "Preferred: …"]}` when Richa prepared one; otherwise `null`.
+
 ## GET /api/richa/properties/{id}
 
 One listing, same fields plus `faq` (question/answer pairs from the listing's FAQ). **404** `{"error":"not_found"}` if the node isn't a published, unsold listing the visitor may view.
