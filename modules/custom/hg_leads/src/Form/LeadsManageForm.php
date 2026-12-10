@@ -137,6 +137,7 @@ class LeadsManageForm extends FormBase {
       $about = htmlspecialchars(trim(explode('|', $r['property'])[0]) ?: ($labels[$r['webform']] ?? $r['webform']));
       $extra = array_filter([
         !empty($r['visit']) ? $this->t('<strong>Site visit requested: @d</strong>', ['@d' => $r['visit']]) : '',
+        !empty($r['requirement']) ? $this->t('Wants: @r', ['@r' => mb_strimwidth($r['requirement'], 0, 140, '…')]) : '',
         !empty($r['via_richa']) ? (isset($chats[$sid]) ? $this->t('<a href=":url">Via Richa chat</a>', [':url' => Url::fromRoute('heaven_gold_richa_ai.conversation', ['id' => $chats[$sid]])->toString()]) : $this->t('Via Richa chat')) : '',
         $r['timeline'] ? $this->t('Buys: @t', ['@t' => $r['timeline']]) : '',
         in_array('home_loan', $r['partner_help'], TRUE) ? $this->t('Wants home loan') : '',

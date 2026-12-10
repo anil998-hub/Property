@@ -21,8 +21,9 @@ class LeadsReport {
     'lead_source', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term',
     'gclid', 'fbclid', 'landing_page', 'property_title', 'routed_to',
     'partner_help', 'timeline', 'full_name', 'name', 'mobile_number', 'mobile', 'phone_number',
-    // Read only for the Richa chat labels (via chat, requested site visit).
-    'message',
+    // Read for the Richa chat labels (via chat, requested site visit,
+    // requirement) and the CSV "Message" column (buyer form: notes).
+    'message', 'notes',
   ];
 
   /**
@@ -128,6 +129,10 @@ class LeadsReport {
       // message with this line, and site-visit requests carry the date.
       $message = $v('message');
       $row['via_richa'] = str_starts_with($message, 'Sent from the Richa AI chat.');
+      // The visitor's message (contact and listing forms) or notes (buyer form).
+      $row['message'] = $message !== '' ? $message : $v('notes');
+      // Richa leads: the one-line requirement the chat wrote for the team.
+      $row['requirement'] = $row['via_richa'] && preg_match('/^Requirement: (.+)$/mu', $message, $rm) ? trim($rm[1]) : '';
       $row['visit'] = preg_match('/SITE VISIT REQUEST \(pending confirmation\): ([^\n]+?)\.?(\n|$)/u', $message, $vm) ? $vm[1] : '';
     }
     unset($row);

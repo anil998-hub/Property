@@ -306,7 +306,9 @@ class LeadsReportController extends ControllerBase {
     $out = fopen('php://temp', 'r+');
     // UTF-8 BOM so Excel shows ₹ and Hindi names correctly.
     fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['Reference', 'Date', 'Time', 'Type', 'Form', 'Channel', 'Source / medium', 'Campaign', 'Keyword', 'Landing page', 'Property', 'Sent to vendor', 'Buying timeline', 'Home loan', 'Legal check', 'Name', 'Mobile', 'Status', 'First response (minutes)', 'Deal value', 'Lost reason', 'Assigned to', 'Notes']);
+    fputcsv($out, ['Reference', 'Date', 'Time', 'Type', 'Form', 'Channel', 'Source / medium', 'Campaign', 'Keyword', 'Landing page', 'Property', 'Sent to vendor', 'Buying timeline', 'Home loan', 'Legal check', 'Name', 'Mobile', 'Status', 'First response (minutes)', 'Deal value', 'Lost reason', 'Assigned to', 'Notes',
+      // Added December 2026, at the end so existing spreadsheets keep working.
+      'Via Richa chat', 'Site visit requested', 'Message']);
     $tz = $f['from']->getTimezone();
     foreach ($rows as $r) {
       $at = (new \DateTimeImmutable('@' . $r['created']))->setTimezone($tz);
@@ -322,6 +324,7 @@ class LeadsReportController extends ControllerBase {
         $r['value'] === NULL ? '' : (string) $r['value'],
         $r['lost_reason'] !== '' ? (LeadStatus::LOST_REASONS[$r['lost_reason']] ?? $r['lost_reason']) : '',
         $r['owner'], $r['notes'],
+        !empty($r['via_richa']) ? 'yes' : '', $r['visit'] ?? '', $r['message'] ?? '',
       ];
       // Values typed by visitors must not run as spreadsheet formulas.
       $line = array_map(static fn($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v, $line);
