@@ -151,6 +151,12 @@ function hg_leads_vendor_emails(\Drupal\taxonomy\TermInterface $vendor): array {
  * Implements hook_mail().
  */
 function hg_leads_mail($key, &$message, $params) {
+  if ($key === 'weekly_summary') {
+    // Built by \Drupal\hg_leads\WeeklySummary.
+    $message['subject'] = $params['subject'];
+    $message['body'][] = $params['body'];
+    return;
+  }
   if ($key !== 'vendor_lead') {
     return;
   }
@@ -304,10 +310,12 @@ function hg_leads_node_presave(\Drupal\node\NodeInterface $node) {
 /**
  * Implements hook_cron().
  *
- * Once a day, start and end featured periods (sticky on or off) for
- * listings whose period began or ended since they were last saved.
+ * - Monday morning: the weekly leads email (hg_leads_weekly_summary_cron).
+ * - Once a day, start and end featured periods (sticky on or off) for
+ *   listings whose period began or ended since they were last saved.
  */
 function hg_leads_cron() {
+  hg_leads_weekly_summary_cron();
   $state = \Drupal::state();
   $today = (new \DateTimeImmutable('now', new \DateTimeZone(date_default_timezone_get())))->format('Y-m-d');
   if ($state->get('hg_leads.featured_checked') === $today) {
@@ -329,6 +337,33 @@ function hg_leads_cron() {
     }
   }
   $state->set('hg_leads.featured_checked', $today);
+}
+
+/**
+ * Sends last week's summary once, from 9 am on Monday (site time).
+ *
+ * Cron runs every few hours, so it goes out on Monday morning; if the site
+ * had no cron run on Monday, it goes out at the next run that week. Marked
+ * as sent before sending, so a mail failure never sends it twice (the
+ * failure is logged, and "send now" on the settings page can resend it).
+ */
+function hg_leads_weekly_summary_cron(?\DateTimeImmutable $now = NULL): void {
+  if (!\Drupal::config('hg_leads.settings')->get('weekly_summary.enabled') || !\Drupal\hg_leads\WeeklySummary::recipients()) {
+    return;
+  }
+  $now = ($now ?? new \DateTimeImmutable('now'))->setTimezone(\Drupal\hg_leads\WeeklySummary::timezone());
+  [$from, $to] = \Drupal\hg_leads\WeeklySummary::lastWeek($now);
+  $state = \Drupal::state();
+  if ($now < $to->setTime(9, 0) || $state->get('hg_leads.weekly_summary_sent') === $to->format('Y-m-d')) {
+    return;
+  }
+  $state->set('hg_leads.weekly_summary_sent', $to->format('Y-m-d'));
+  try {
+    (new \Drupal\hg_leads\WeeklySummary(\Drupal::database()))->send($from, $to);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('hg_leads')->error('Weekly summary failed: @m', ['@m' => $e->getMessage()]);
+  }
 }
 
 /**

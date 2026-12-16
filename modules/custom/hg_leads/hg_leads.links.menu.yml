@@ -18,3 +18,10 @@ hg_leads.listings:
   route_name: hg_leads.listings
   parent: system.admin
   weight: -7
+
+hg_leads.weekly_summary:
+  title: 'Weekly leads email'
+  description: 'Who gets the Monday summary of leads and Richa chats, with a preview.'
+  route_name: hg_leads.weekly_summary
+  parent: system.admin_reports
+  weight: -9

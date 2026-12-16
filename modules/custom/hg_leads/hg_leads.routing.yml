@@ -40,3 +40,14 @@ hg_leads.listings:
   options:
     _admin_route: TRUE
     no_cache: TRUE
+
+hg_leads.weekly_summary:
+  path: '/admin/reports/leads/weekly-email'
+  defaults:
+    _form: '\Drupal\hg_leads\Form\WeeklySummaryForm'
+    _title: 'Weekly leads email'
+  requirements:
+    _permission: 'administer site configuration'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE

@@ -49,3 +49,15 @@ function hg_leads_update_10001() {
   }
   return t('hg_leads_status already exists.');
 }
+
+/**
+ * Weekly leads email settings (on, to the office address).
+ */
+function hg_leads_update_10002() {
+  $config = \Drupal::configFactory()->getEditable('hg_leads.settings');
+  if ($config->isNew()) {
+    $config->set('weekly_summary', ['enabled' => TRUE, 'recipients' => 'realestate.heavengoldinfotech@gmail.com'])->save();
+    return t('Weekly leads email switched on.');
+  }
+  return t('Weekly leads email settings already exist.');
+}
