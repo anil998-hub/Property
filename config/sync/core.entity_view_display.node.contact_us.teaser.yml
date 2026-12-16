@@ -13,7 +13,7 @@ dependencies:
     - node.type.contact_us
   module:
     - image
-    - text
+    - text_with_summary
     - user
 id: node.contact_us.teaser
 targetEntityType: node

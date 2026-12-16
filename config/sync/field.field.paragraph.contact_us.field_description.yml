@@ -6,7 +6,7 @@ dependencies:
     - field.storage.paragraph.field_description
     - paragraphs.paragraphs_type.contact_us
   module:
-    - text
+    - text_with_summary
 id: paragraph.contact_us.field_description
 field_name: field_description
 entity_type: paragraph

@@ -6,7 +6,7 @@ dependencies:
     - field.storage.node.body
     - node.type.luxury_listings
   module:
-    - text
+    - text_with_summary
 id: node.luxury_listings.body
 field_name: body
 entity_type: node

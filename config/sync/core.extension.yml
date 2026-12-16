@@ -72,6 +72,9 @@ module:
   schema_web_page: 0
   schema_web_site: 0
   search: 0
+  search_help: 0
+  search_node: 0
+  search_user: 0
   seckit: 0
   seo_checklist: 0
   shortcut: 0
@@ -81,6 +84,7 @@ module:
   system: 0
   taxonomy: 0
   text: 0
+  text_with_summary: 0
   token: 0
   toolbar: 0
   twig_tweak: 0

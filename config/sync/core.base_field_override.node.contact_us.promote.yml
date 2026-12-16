@@ -1,0 +1,22 @@
+uuid: baec8225-1e30-470c-a8d5-67ee2534177e
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - node.type.contact_us
+id: node.contact_us.promote
+field_name: promote
+entity_type: node
+bundle: contact_us
+label: Promoted
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

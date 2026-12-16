@@ -6,5 +6,4 @@ _core:
   default_config_hash: RDCkFL0NDt75Gwioooxo1iuA1S50xTVsBOgX__c6wTw
 id: '403'
 label: '403 access denied'
-tags:
-  robots: noindex
+tags: {  }

@@ -1,0 +1,22 @@
+uuid: 59d1e15a-840c-49cd-96aa-3ffb8bd36108
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - node.type.banner
+id: node.banner.promote
+field_name: promote
+entity_type: node
+bundle: banner
+label: Promoted
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

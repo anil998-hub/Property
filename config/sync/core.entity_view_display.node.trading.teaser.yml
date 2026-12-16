@@ -13,7 +13,7 @@ dependencies:
     - node.type.trading
   module:
     - image
-    - text
+    - text_with_summary
     - user
 id: node.trading.teaser
 targetEntityType: node

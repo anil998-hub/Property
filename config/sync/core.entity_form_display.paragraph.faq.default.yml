@@ -7,7 +7,7 @@ dependencies:
     - field.field.paragraph.faq.field_title
     - paragraphs.paragraphs_type.faq
   module:
-    - text
+    - text_with_summary
 id: paragraph.faq.default
 targetEntityType: paragraph
 bundle: faq

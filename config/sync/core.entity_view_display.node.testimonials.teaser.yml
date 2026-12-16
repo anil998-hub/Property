@@ -12,7 +12,7 @@ dependencies:
     - node.type.testimonials
   module:
     - image
-    - text
+    - text_with_summary
     - user
 id: node.testimonials.teaser
 targetEntityType: node

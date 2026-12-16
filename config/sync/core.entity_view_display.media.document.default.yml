@@ -1,5 +1,5 @@
 uuid: 36dad9f4-c911-4639-862f-a5f3dcec984e
-langcode: en
+langcode: en-gb
 status: true
 dependencies:
   config:

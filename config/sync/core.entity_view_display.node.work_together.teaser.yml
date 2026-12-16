@@ -8,7 +8,7 @@ dependencies:
     - field.field.node.work_together.field_city_image
     - node.type.work_together
   module:
-    - text
+    - text_with_summary
     - user
 id: node.work_together.teaser
 targetEntityType: node

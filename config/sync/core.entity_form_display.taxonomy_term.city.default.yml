@@ -11,6 +11,7 @@ dependencies:
     - taxonomy.vocabulary.city
   module:
     - image
+    - link
     - path
     - text
 id: taxonomy_term.city.default

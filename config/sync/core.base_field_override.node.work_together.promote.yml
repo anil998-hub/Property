@@ -1,0 +1,22 @@
+uuid: ce9e0229-9d4c-4502-89fe-8f3732bf0489
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - node.type.work_together
+id: node.work_together.promote
+field_name: promote
+entity_type: node
+bundle: work_together
+label: Promoted
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

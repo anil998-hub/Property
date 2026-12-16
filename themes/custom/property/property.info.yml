@@ -1,7 +1,7 @@
 name: Property
 description: 'This is property theme'
 type: theme
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 package: Custom
 libraries:
   - property/global-styling

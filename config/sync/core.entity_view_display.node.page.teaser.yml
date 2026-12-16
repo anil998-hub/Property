@@ -11,7 +11,7 @@ dependencies:
     - field.field.node.page.field_real_time_seo
     - node.type.page
   module:
-    - text
+    - text_with_summary
     - user
 _core:
   default_config_hash: 8BgdRtLbtQ0F__o0FHSH0Mx5fvXOra9tfT1GmNKbRYw

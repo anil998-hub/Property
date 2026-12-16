@@ -37,7 +37,7 @@ dependencies:
     - node.type.luxury_listings
   module:
     - image
-    - text
+    - text_with_summary
     - user
 id: node.luxury_listings.teaser
 targetEntityType: node

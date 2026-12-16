@@ -1,5 +1,5 @@
 uuid: 595d84b8-78d5-46b1-855d-93f466a736b9
-langcode: en
+langcode: en-gb
 status: true
 dependencies:
   config:
@@ -19,10 +19,10 @@ mode: email_html
 content:
   body:
     type: text_default
-    weight: 0
+    label: hidden
     settings: {  }
     third_party_settings: {  }
-    label: hidden
+    weight: 0
     region: content
 hidden:
   langcode: true

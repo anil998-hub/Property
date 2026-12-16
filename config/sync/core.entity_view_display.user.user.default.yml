@@ -1,5 +1,5 @@
 uuid: 0e2ceb15-c83e-4834-bbed-7d362ddaf74e
-langcode: en
+langcode: en-gb
 status: true
 dependencies:
   config:
@@ -22,12 +22,14 @@ content:
     type: image
     label: hidden
     settings:
-      image_style: thumbnail
       image_link: content
+      image_style: thumbnail
       image_loading:
         attribute: lazy
     third_party_settings: {  }
     weight: 0
     region: content
 hidden:
+  created: true
   langcode: true
+  simplenews: true

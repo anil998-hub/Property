@@ -1760,6 +1760,17 @@ fieldset[data-drupal-selector="edit-partner-help"] .fieldset__description {
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .05);
 }
+/* Home banner search: Drupal 11 prints the form's classes (Drupal 10 did
+   not), which switches on Claro's filter-box frame. Keep the banner as it
+   was: the white box around it comes from the block template. */
+form.views-exposed-form.hg-search-form--banner {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
 form.views-exposed-form.hg-search-form--full {
   margin: 0;
   padding: 0;

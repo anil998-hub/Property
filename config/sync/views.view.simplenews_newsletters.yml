@@ -550,8 +550,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
-              administrator: '0'
             reduce: false
           is_grouped: false
           group_info:
@@ -582,11 +580,16 @@ display:
       footer: {  }
       display_extenders: {  }
     cache_metadata:
+      max-age: 0
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
         - url
+        - url.query_args
         - 'user.node_grants:view'
+        - user.permissions
+      tags:
+        - 'config:field.storage.node.simplenews_issue'
       cacheable: false
   page_1:
     id: page_1
@@ -605,9 +608,14 @@ display:
         parent: system.admin_content
         context: '0'
     cache_metadata:
+      max-age: 0
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
         - url
+        - url.query_args
         - 'user.node_grants:view'
+        - user.permissions
+      tags:
+        - 'config:field.storage.node.simplenews_issue'
       cacheable: false

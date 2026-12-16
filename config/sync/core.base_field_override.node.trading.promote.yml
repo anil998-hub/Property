@@ -1,0 +1,22 @@
+uuid: 1424689f-bb9f-43fd-9774-fbec8d063466
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - node.type.trading
+id: node.trading.promote
+field_name: promote
+entity_type: node
+bundle: trading
+label: Promoted
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

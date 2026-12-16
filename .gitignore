@@ -32,3 +32,4 @@ Thumbs.db
 
 # Business strategy documents: kept local, never pushed (the repo is public).
 /docs/growth/
+/autoload_runtime.php

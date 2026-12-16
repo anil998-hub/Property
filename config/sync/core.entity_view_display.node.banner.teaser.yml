@@ -10,7 +10,7 @@ dependencies:
     - node.type.banner
   module:
     - image
-    - text
+    - text_with_summary
     - user
 id: node.banner.teaser
 targetEntityType: node

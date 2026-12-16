@@ -11,7 +11,7 @@ dependencies:
     - field.field.node.guide.field_image
     - node.type.guide
   module:
-    - text
+    - text_with_summary
     - user
 id: node.guide.teaser
 targetEntityType: node

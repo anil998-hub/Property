@@ -7,7 +7,7 @@ dependencies:
     - filter.format.full_html
     - node.type.faq
   module:
-    - text
+    - text_with_summary
 id: node.faq.field_description
 field_name: field_description
 entity_type: node

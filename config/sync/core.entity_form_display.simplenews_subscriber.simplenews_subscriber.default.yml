@@ -1,5 +1,5 @@
 uuid: 41be13b5-ae6d-4a28-9f70-cb01a55e52b7
-langcode: en
+langcode: en-gb
 status: true
 dependencies:
   module:
@@ -21,10 +21,10 @@ content:
   mail:
     type: email_default
     weight: 0
+    region: content
     settings:
       placeholder: ''
     third_party_settings: {  }
-    region: content
   status:
     type: options_select
     weight: 1

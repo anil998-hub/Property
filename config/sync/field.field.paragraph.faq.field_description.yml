@@ -7,7 +7,7 @@ dependencies:
     - filter.format.full_html
     - paragraphs.paragraphs_type.faq
   module:
-    - text
+    - text_with_summary
 id: paragraph.faq.field_description
 field_name: field_description
 entity_type: paragraph

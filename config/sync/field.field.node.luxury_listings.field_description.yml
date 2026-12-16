@@ -7,7 +7,7 @@ dependencies:
     - filter.format.full_html
     - node.type.luxury_listings
   module:
-    - text
+    - text_with_summary
 id: node.luxury_listings.field_description
 field_name: field_description
 entity_type: node

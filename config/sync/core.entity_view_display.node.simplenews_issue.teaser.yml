@@ -1,5 +1,5 @@
 uuid: 1754e700-7290-485d-a404-4a052ef18ae2
-langcode: en
+langcode: en-gb
 status: true
 dependencies:
   config:
@@ -19,11 +19,11 @@ mode: teaser
 content:
   body:
     type: text_trimmed
-    weight: 0
+    label: hidden
     settings:
       trim_length: 600
     third_party_settings: {  }
-    label: hidden
+    weight: 0
     region: content
 hidden:
   langcode: true

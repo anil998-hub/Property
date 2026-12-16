@@ -1,5 +1,5 @@
 uuid: fc9b1b47-5565-4b7f-93ed-98584bcb96c0
-langcode: en
+langcode: en-gb
 status: true
 dependencies:
   config:
@@ -19,8 +19,8 @@ content:
     type: image
     label: visually_hidden
     settings:
-      image_style: large
       image_link: ''
+      image_style: large
       image_loading:
         attribute: lazy
     third_party_settings: {  }

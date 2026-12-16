@@ -43,7 +43,7 @@ dependencies:
     - metatag
     - paragraphs
     - path
-    - text
+    - text_with_summary
     - yoast_seo
 id: node.luxury_listings.default
 targetEntityType: node
