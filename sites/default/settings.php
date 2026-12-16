@@ -45,6 +45,10 @@ $settings['migrate_node_migrate_type_classic'] = FALSE;
 $settings['config_sync_directory'] = $app_root . '/config/sync';
 $settings['file_public_path'] = 'sites/default/files';
 
+// Webform 6.3.2+ (SA-CONTRIB-2026-0412): hosts the "Attachment URL" element
+// may fetch files from. No form uses that element, so it is switched off.
+$settings['webform_attachment_hosts'] = FALSE;
+
 /**
  * Environment-specific includes.
  *
