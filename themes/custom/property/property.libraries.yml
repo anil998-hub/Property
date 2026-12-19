@@ -73,6 +73,15 @@ landing:
     - property/contact-page
     - property/action-bar
 
+# Land-for-lease pages (basic pages whose text uses the "hg-land" layout).
+land-lease:
+  version: 1.x
+  css:
+    theme:
+      css/land-lease.css: {}
+  dependencies:
+    - property/landing
+
 action-bar:
   version: 1.x
   css:

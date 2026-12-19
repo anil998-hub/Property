@@ -669,6 +669,15 @@ function property_form_alter(&$form, FormStateInterface $form_state, $form_id){
         $form['#cache']['tags'] = array_merge($form['#cache']['tags'] ?? [], $vendor->getCacheTags());
       }
     }
+    // Land for lease: no "When do you plan to buy?" or home loan questions.
+    if (str_starts_with($form_id, 'webform_submission_property_contact_form')) {
+      $page_id = $form_state->getFormObject()->getEntity()->getElementData('property_id');
+      if (is_scalar($page_id) && ctype_digit((string) $page_id) && _property_is_lease_page(\Drupal\node\Entity\Node::load($page_id))) {
+        $form['elements']['timeline']['#access'] = FALSE;
+        $form['elements']['partner_help']['#access'] = FALSE;
+        $form['elements']['message']['#placeholder'] = t('e.g. I need land for a warehouse. What area is available?');
+      }
+    }
     $form['privacy_notice'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
@@ -1027,6 +1036,22 @@ function property_landing_preprocess(array &$variables): void {
   ];
   $variables['#attached']['library'][] = 'property/landing';
   $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $cache_tags, ['node_list:luxury_listings']);
+
+  // Land for lease: enquiry text about a lease instead of "prices and visits".
+  if (_property_is_lease_page($node)) {
+    $variables['landing']['title'] = t('Enquire about this land');
+    $variables['landing']['lead'] = t('Tell us what you want to use the land for and how long a lease you need. We will call you back with the available details and arrange a site visit.');
+    $variables['#attached']['library'][] = 'property/land-lease';
+  }
+}
+
+/**
+ * Whether a basic page is a land-for-lease page: its text uses the
+ * "hg-land" layout (see scripts/land-for-lease-page.php, css/land-lease.css).
+ */
+function _property_is_lease_page($node): bool {
+  return $node instanceof \Drupal\node\NodeInterface && $node->bundle() === 'page'
+    && $node->hasField('body') && str_contains((string) $node->get('body')->value, 'class="hg-land"');
 }
 
 /**
