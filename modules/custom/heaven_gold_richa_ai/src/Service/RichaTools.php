@@ -85,7 +85,7 @@ class RichaTools {
       $this->fn('compare_properties', 'Side-by-side facts of 2 or 3 listings, by id.', [
         'property_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => '2 or 3 listing ids.'],
       ]),
-      $this->fn('search_knowledge', 'Search the website\'s own text (listing descriptions and FAQs, area pages, About us, Terms, Privacy policy) for questions about facilities, nearby places, possession, developer, the company, or privacy. NOT for prices.', [
+      $this->fn('search_knowledge', 'Search the website\'s own text (listing descriptions and FAQs, area pages, About us, Terms, Privacy policy) for questions about facilities, nearby places, possession, developer, the company, or privacy, and for land or property offered for rent or lease (those are pages, not listings). NOT for listing prices.', [
         'query_in_english' => ['type' => 'string', 'description' => 'The question rewritten in short English, e.g. "schools near Nidhivan".'],
         'property_id' => $nullable('integer', 'Limit to one listing, if the question is about one.'),
       ]),
